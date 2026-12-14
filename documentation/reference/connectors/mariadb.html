@@ -5,39 +5,369 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Debezium connector for MariaDB :: Debezium Documentation</title>
     <link rel="canonical" href="https://debezium.io/documentation/reference/stable/connectors/mariadb.html">
-    <meta name="generator" content="Antora 3.1.7">
+    <meta name="generator" content="Antora 3.1.10">
 <link rel="stylesheet" href="../../debezium-antora/css/site.css">
+<link rel="stylesheet" href="../../debezium-antora/css/dbz-antora.css">
 <link rel="stylesheet" href="../../debezium-antora/css/debezium-antora.css">
 <link rel="stylesheet" href="../../debezium-antora/css/highlightjs-dark.css">
-<link rel="stylesheet" href="https://static.jboss.org/css/rhbar.css">
-<script src="//static.jboss.org/theme/js/libs/jquery/jquery-1.9.1.js"></script>
+
+<meta name="theme-color" content="#090F1B">
+<script>
+  (function () {
+    var theme = 'dark';
+    try {
+      var stored = localStorage.getItem('dbz-theme');
+      if (stored === 'light' || stored === 'dark') theme = stored;
+    } catch (e) { /* private browsing */ }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+
+<script src="../../debezium-antora/js/vendor/jquery.min.js"></script>
 <script src="../../debezium-antora/js/jquery.ba-floatingscrollbar.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-K348B4S97X"></script>
+    <script>function gtag(){dataLayer.push(arguments)};window.dataLayer=window.dataLayer||[];gtag('js',new Date());gtag('config','G-K348B4S97X')</script>
 </head>
 <body class="article">
-<header class="header">
-  <nav class="navbar">
-    <div class="navbar-brand">
-      <a class="navbar-item" href="/">
-          <img src="/assets/images/color_white_debezium_type_600px.svg" style="height: 32px; margin-right: 14px;"/>
-      </a>
-      <button class="navbar-burger" data-target="topbar-nav">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-    </div>
-    <div id="topbar-nav" class="navbar-menu">
-      <div class="navbar-end">
-        <a class="navbar-item" href="/documentation/faq">FAQ</a>
-        <a class="navbar-item" href="/documentation">DOCUMENTATION</a>
-        <a class="navbar-item" href="/releases">RELEASES</a>
-        <a class="navbar-item" href="/community">COMMUNITY</a>
-        <a class="navbar-item" href="/community/users/">ADOPTERS</a>
-        <a class="navbar-item" href="/blog">BLOG</a>
+<a class="dbz-skip" href="#dbz-doc-main">Skip to content</a>
+<header class="dbz-nav" data-dbz-nav>
+  <div class="dbz-nav__inner">
+    <a class="dbz-nav__brand" href="/" aria-label="Debezium home">
+      <img class="dbz-nav__logo dbz-nav__logo--light" src="/assets/images/color_black_debezium_type_600px.svg" alt="Debezium" width="180" height="28">
+      <img class="dbz-nav__logo dbz-nav__logo--dark" src="/assets/images/color_white_debezium_type_600px.svg" alt="Debezium" width="180" height="28">
+    </a>
+    <nav class="dbz-nav__menu" aria-label="Main">
+      <div class="dbz-dropdown" data-dbz-dropdown>
+        <button type="button" class="dbz-navlink dbz-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-dbz-dropdown-trigger>
+          Why Debezium<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-dropdown__panel"><div class="dbz-dropdown__card">
+          <a class="dbz-dropdown__item" href="/why/">
+            <span class="dbz-dropdown__label">Overview</span>
+            <span class="dbz-dropdown__desc">What change data capture gives you</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/why/use-cases/">
+            <span class="dbz-dropdown__label">Use Cases</span>
+            <span class="dbz-dropdown__desc">Cache invalidation, search indexing, microservices</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/ai/">
+            <span class="dbz-dropdown__label">Debezium &amp; AI</span>
+            <span class="dbz-dropdown__desc">Feeding real-time context to AI systems</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/databases/">
+            <span class="dbz-dropdown__label">Supported Databases</span>
+            <span class="dbz-dropdown__desc">Every source and sink connector</span>
+          </a>
+        </div></div>
       </div>
+      <div class="dbz-dropdown" data-dbz-dropdown>
+        <button type="button" class="dbz-navlink dbz-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-dbz-dropdown-trigger>
+          Installation<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-dropdown__panel"><div class="dbz-dropdown__card">
+          <a class="dbz-dropdown__item" href="/installation/">
+            <span class="dbz-dropdown__label">Overview</span>
+            <span class="dbz-dropdown__desc">Choose the model that fits your stack</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/installation/platform/">
+            <span class="dbz-dropdown__label">Debezium Platform</span>
+            <span class="dbz-dropdown__desc">Managed pipelines on Kubernetes, recommended</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/installation/kafka-connect/">
+            <span class="dbz-dropdown__label">Kafka Connect</span>
+            <span class="dbz-dropdown__desc">The classic distributed installation</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/installation/server/">
+            <span class="dbz-dropdown__label">Debezium Server</span>
+            <span class="dbz-dropdown__desc">Standalone, no Kafka required</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/installation/kubernetes/">
+            <span class="dbz-dropdown__label">Operator for Debezium Server</span>
+            <span class="dbz-dropdown__desc">Operator-managed, cloud native</span>
+          </a>
+        </div></div>
+      </div>
+      <div class="dbz-dropdown" data-dbz-dropdown>
+        <button type="button" class="dbz-navlink dbz-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-dbz-dropdown-trigger>
+          Developers<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-dropdown__panel"><div class="dbz-dropdown__card">
+          <a class="dbz-dropdown__item" href="/developers/">
+            <span class="dbz-dropdown__label">Overview</span>
+            <span class="dbz-dropdown__desc">Using Debezium from application code</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/developers/embedded/">
+            <span class="dbz-dropdown__label">Debezium Engine</span>
+            <span class="dbz-dropdown__desc">Debezium as a library inside your app</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/developers/#run-the-engine">
+            <span class="dbz-dropdown__label">Quarkus Extension</span>
+            <span class="dbz-dropdown__desc">Run the engine inside a Quarkus application</span>
+          </a>
+          <hr class="dbz-dropdown__rule">
+          <a class="dbz-dropdown__item" href="/developers/#framework-extensions">
+            <span class="dbz-dropdown__label">CDC patterns with Quarkus</span>
+            <span class="dbz-dropdown__desc">Outbox and Hibernate second-level cache</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/developers/#shape-the-events">
+            <span class="dbz-dropdown__label">Shape the events</span>
+            <span class="dbz-dropdown__desc">Custom converters and CloudEvents</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/developers/#observability">
+            <span class="dbz-dropdown__label">Observability and testing</span>
+            <span class="dbz-dropdown__desc">OpenTelemetry, OpenLineage, Testcontainers</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/developers/#community-projects">
+            <span class="dbz-dropdown__label">Community projects</span>
+            <span class="dbz-dropdown__desc">Built outside the project, such as pydbzengine</span>
+          </a>
+        </div></div>
+      </div>
+      <div class="dbz-dropdown" data-dbz-dropdown>
+        <button type="button" class="dbz-navlink dbz-dropdown__trigger is-active" aria-expanded="false" aria-haspopup="true" data-dbz-dropdown-trigger>
+          Learn<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-dropdown__panel"><div class="dbz-dropdown__card">
+          <a class="dbz-dropdown__item" href="/documentation/">
+            <span class="dbz-dropdown__label">Overview</span>
+            <span class="dbz-dropdown__desc">Explore CDC with Debezium</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/documentation/faq">
+            <span class="dbz-dropdown__label">FAQ</span>
+            <span class="dbz-dropdown__desc">Answers to common questions</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/documentation/online-resources">
+            <span class="dbz-dropdown__label">Resources on the Web</span>
+            <span class="dbz-dropdown__desc">Articles, blog posts and talks from around the web</span>
+          </a>
+          <hr class="dbz-dropdown__rule">
+          <div class="dbz-dropdown__section">Versions</div>
+          <div class="dbz-dropdown__versions">
+            <a class="dbz-version" href="/documentation/reference/">
+              <span class="dbz-version__number">nightly</span>
+              <span class="dbz-badge dbz-badge--dev">nightly</span>
+            </a>
+            <a class="dbz-version" href="/documentation/reference/3.8/">
+              <span class="dbz-version__number">3.8</span>
+              <span class="dbz-badge dbz-badge--dev">development</span>
+            </a>
+            <a class="dbz-version" href="/documentation/reference/3.7/">
+              <span class="dbz-version__number">3.7</span>
+              <span class="dbz-badge dbz-badge--stable">latest stable</span>
+            </a>
+            <a class="dbz-version" href="/documentation/reference/3.6/">
+              <span class="dbz-version__number">3.6</span>
+              <span class="dbz-badge dbz-badge--stable">stable</span>
+            </a>
+            <a class="dbz-version" href="/documentation/reference/2.7/">
+              <span class="dbz-version__number">2.7</span>
+              <span class="dbz-badge dbz-badge--stable">stable</span>
+            </a>
+          </div>
+        </div></div>
+      </div>
+      <div class="dbz-dropdown" data-dbz-dropdown>
+        <button type="button" class="dbz-navlink dbz-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-dbz-dropdown-trigger>
+          Releases<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-dropdown__panel"><div class="dbz-dropdown__card">
+          <a class="dbz-dropdown__item" href="/releases/">
+            <span class="dbz-dropdown__label">Overview</span>
+            <span class="dbz-dropdown__desc">Details about recent releases</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/roadmap">
+            <span class="dbz-dropdown__label">Roadmap</span>
+            <span class="dbz-dropdown__desc">What is planned for upcoming releases</span>
+          </a>
+          <hr class="dbz-dropdown__rule">
+          <div class="dbz-dropdown__section">Versions</div>
+          <div class="dbz-dropdown__versions">
+            <a class="dbz-version" href="/releases/3.8/">
+              <span class="dbz-version__number">3.8</span>
+              <span class="dbz-badge dbz-badge--dev">development</span>
+            </a>
+            <a class="dbz-version" href="/releases/3.7/">
+              <span class="dbz-version__number">3.7</span>
+              <span class="dbz-badge dbz-badge--stable">latest stable</span>
+            </a>
+            <a class="dbz-version" href="/releases/3.6/">
+              <span class="dbz-version__number">3.6</span>
+              <span class="dbz-badge dbz-badge--stable">stable</span>
+            </a>
+            <a class="dbz-version" href="/releases/2.7/">
+              <span class="dbz-version__number">2.7</span>
+              <span class="dbz-badge dbz-badge--stable">stable</span>
+            </a>
+          </div>
+        </div></div>
+      </div>
+      <div class="dbz-dropdown" data-dbz-dropdown>
+        <button type="button" class="dbz-navlink dbz-dropdown__trigger" aria-expanded="false" aria-haspopup="true" data-dbz-dropdown-trigger>
+          Community<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-dropdown__panel"><div class="dbz-dropdown__card">
+          <a class="dbz-dropdown__item" href="/community/">
+            <span class="dbz-dropdown__label">Overview</span>
+            <span class="dbz-dropdown__desc">Get involved with the project</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/community/users">
+            <span class="dbz-dropdown__label">Adopters</span>
+            <span class="dbz-dropdown__desc">Who is using Debezium in production</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/community/contribute">
+            <span class="dbz-dropdown__label">Contribute</span>
+            <span class="dbz-dropdown__desc">Your first pull request</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/community/governance">
+            <span class="dbz-dropdown__label">Governance</span>
+            <span class="dbz-dropdown__desc">How the project is run</span>
+          </a>
+          <a class="dbz-dropdown__item" href="/community/showcase/">
+            <span class="dbz-dropdown__label">Showcase</span>
+            <span class="dbz-dropdown__desc">Community talks, demos and deep dives</span>
+          </a>
+          <hr class="dbz-dropdown__rule">
+          <a class="dbz-dropdown__item" href="https://debezium.zulipchat.com/#narrow/stream/302529-users" target="_blank" rel="noopener">
+            <span class="dbz-dropdown__label">Chat on Zulip<svg class="dbz-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></span>
+          </a>
+          <a class="dbz-dropdown__item" href="https://groups.google.com/forum/#!forum/debezium" target="_blank" rel="noopener">
+            <span class="dbz-dropdown__label">Mailing List<svg class="dbz-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></span>
+          </a>
+          <a class="dbz-dropdown__item" href="https://github.com/debezium/debezium" target="_blank" rel="noopener">
+            <span class="dbz-dropdown__label">GitHub<svg class="dbz-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></span>
+          </a>
+        </div></div>
+      </div>
+      <a class="dbz-navlink" href="/blog/">Blog</a>
+    </nav>
+    <div class="dbz-nav__controls">
+      <a class="dbz-iconbtn dbz-nav__github" href="https://github.com/debezium" target="_blank" rel="noopener" aria-label="Debezium on GitHub"><svg class="dbz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path stroke="none" fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+      <button type="button" class="dbz-iconbtn" data-dbz-theme-toggle aria-pressed="true" aria-label="Switch to light theme">
+        <span class="dbz-theme-toggle__sun"><svg class="dbz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.3 17.7l-1.4 1.4"/><path d="M19.1 4.9l-1.4 1.4"/></svg></span>
+        <span class="dbz-theme-toggle__moon"><svg class="dbz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+      </button>
+      <a class="dbz-cta" href="/documentation/reference/stable/tutorials.html">Get Started</a>
+      <button type="button" class="dbz-iconbtn dbz-nav__burger" data-dbz-drawer-toggle aria-expanded="false" aria-controls="dbz-drawer" aria-label="Open menu"><svg class="dbz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg></button>
     </div>
-  </nav>
-</header><div class="body">
+  </div>
+  <div class="dbz-drawer" id="dbz-drawer" data-dbz-drawer>
+    <nav class="dbz-drawer__nav" aria-label="Mobile">
+      <div>
+        <button type="button" class="dbz-drawer__toggle" data-dbz-submenu-toggle aria-expanded="false" aria-controls="dbz-submenu-1">
+          Why Debezium<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-drawer__submenu" id="dbz-submenu-1"><div class="dbz-drawer__submenu-inner">
+          <a class="dbz-drawer__sublink" href="/why/">Overview</a>
+          <a class="dbz-drawer__sublink" href="/why/use-cases/">Use Cases</a>
+          <a class="dbz-drawer__sublink" href="/ai/">Debezium &amp; AI</a>
+          <a class="dbz-drawer__sublink" href="/databases/">Supported Databases</a>
+        </div></div>
+      </div>
+      <div>
+        <button type="button" class="dbz-drawer__toggle" data-dbz-submenu-toggle aria-expanded="false" aria-controls="dbz-submenu-2">
+          Installation<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-drawer__submenu" id="dbz-submenu-2"><div class="dbz-drawer__submenu-inner">
+          <a class="dbz-drawer__sublink" href="/installation/">Overview</a>
+          <a class="dbz-drawer__sublink" href="/installation/platform/">Debezium Platform</a>
+          <a class="dbz-drawer__sublink" href="/installation/kafka-connect/">Kafka Connect</a>
+          <a class="dbz-drawer__sublink" href="/installation/server/">Debezium Server</a>
+          <a class="dbz-drawer__sublink" href="/installation/kubernetes/">Operator for Debezium Server</a>
+        </div></div>
+      </div>
+      <div>
+        <button type="button" class="dbz-drawer__toggle" data-dbz-submenu-toggle aria-expanded="false" aria-controls="dbz-submenu-3">
+          Developers<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-drawer__submenu" id="dbz-submenu-3"><div class="dbz-drawer__submenu-inner">
+          <a class="dbz-drawer__sublink" href="/developers/">Overview</a>
+          <a class="dbz-drawer__sublink" href="/developers/embedded/">Debezium Engine</a>
+          <a class="dbz-drawer__sublink" href="/developers/#run-the-engine">Quarkus Extension</a>
+          <a class="dbz-drawer__sublink" href="/developers/#framework-extensions">CDC patterns with Quarkus</a>
+          <a class="dbz-drawer__sublink" href="/developers/#shape-the-events">Shape the events</a>
+          <a class="dbz-drawer__sublink" href="/developers/#observability">Observability and testing</a>
+          <a class="dbz-drawer__sublink" href="/developers/#community-projects">Community projects</a>
+        </div></div>
+      </div>
+      <div>
+        <button type="button" class="dbz-drawer__toggle" data-dbz-submenu-toggle aria-expanded="false" aria-controls="dbz-submenu-4">
+          Learn<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-drawer__submenu" id="dbz-submenu-4"><div class="dbz-drawer__submenu-inner">
+          <a class="dbz-drawer__sublink" href="/documentation/">Overview</a>
+          <a class="dbz-drawer__sublink" href="/documentation/faq">FAQ</a>
+          <a class="dbz-drawer__sublink" href="/documentation/online-resources">Resources on the Web</a>
+          <div class="dbz-dropdown__section">Versions</div>
+          <a class="dbz-drawer__sublink dbz-version" href="/documentation/reference/">
+            <span class="dbz-version__number">nightly</span>
+            <span class="dbz-badge dbz-badge--dev">nightly</span>
+          </a>
+          <a class="dbz-drawer__sublink dbz-version" href="/documentation/reference/3.8/">
+            <span class="dbz-version__number">3.8</span>
+            <span class="dbz-badge dbz-badge--dev">development</span>
+          </a>
+          <a class="dbz-drawer__sublink dbz-version" href="/documentation/reference/3.7/">
+            <span class="dbz-version__number">3.7</span>
+            <span class="dbz-badge dbz-badge--stable">latest stable</span>
+          </a>
+          <a class="dbz-drawer__sublink dbz-version" href="/documentation/reference/3.6/">
+            <span class="dbz-version__number">3.6</span>
+            <span class="dbz-badge dbz-badge--stable">stable</span>
+          </a>
+          <a class="dbz-drawer__sublink dbz-version" href="/documentation/reference/2.7/">
+            <span class="dbz-version__number">2.7</span>
+            <span class="dbz-badge dbz-badge--stable">stable</span>
+          </a>
+        </div></div>
+      </div>
+      <div>
+        <button type="button" class="dbz-drawer__toggle" data-dbz-submenu-toggle aria-expanded="false" aria-controls="dbz-submenu-5">
+          Releases<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-drawer__submenu" id="dbz-submenu-5"><div class="dbz-drawer__submenu-inner">
+          <a class="dbz-drawer__sublink" href="/releases/">Overview</a>
+          <a class="dbz-drawer__sublink" href="/roadmap">Roadmap</a>
+          <div class="dbz-dropdown__section">Versions</div>
+          <a class="dbz-drawer__sublink dbz-version" href="/releases/3.8/">
+            <span class="dbz-version__number">3.8</span>
+            <span class="dbz-badge dbz-badge--dev">development</span>
+          </a>
+          <a class="dbz-drawer__sublink dbz-version" href="/releases/3.7/">
+            <span class="dbz-version__number">3.7</span>
+            <span class="dbz-badge dbz-badge--stable">latest stable</span>
+          </a>
+          <a class="dbz-drawer__sublink dbz-version" href="/releases/3.6/">
+            <span class="dbz-version__number">3.6</span>
+            <span class="dbz-badge dbz-badge--stable">stable</span>
+          </a>
+          <a class="dbz-drawer__sublink dbz-version" href="/releases/2.7/">
+            <span class="dbz-version__number">2.7</span>
+            <span class="dbz-badge dbz-badge--stable">stable</span>
+          </a>
+        </div></div>
+      </div>
+      <div>
+        <button type="button" class="dbz-drawer__toggle" data-dbz-submenu-toggle aria-expanded="false" aria-controls="dbz-submenu-6">
+          Community<svg class="dbz-dropdown__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dbz-drawer__submenu" id="dbz-submenu-6"><div class="dbz-drawer__submenu-inner">
+          <a class="dbz-drawer__sublink" href="/community/">Overview</a>
+          <a class="dbz-drawer__sublink" href="/community/users">Adopters</a>
+          <a class="dbz-drawer__sublink" href="/community/contribute">Contribute</a>
+          <a class="dbz-drawer__sublink" href="/community/governance">Governance</a>
+          <a class="dbz-drawer__sublink" href="/community/showcase/">Showcase</a>
+          <a class="dbz-drawer__sublink" href="https://debezium.zulipchat.com/#narrow/stream/302529-users" target="_blank" rel="noopener">Chat on Zulip<svg class="dbz-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
+          <a class="dbz-drawer__sublink" href="https://groups.google.com/forum/#!forum/debezium" target="_blank" rel="noopener">Mailing List<svg class="dbz-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
+          <a class="dbz-drawer__sublink" href="https://github.com/debezium/debezium" target="_blank" rel="noopener">GitHub<svg class="dbz-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg></a>
+        </div></div>
+      </div>
+      <a class="dbz-drawer__link" href="/blog/">Blog</a>
+      <a class="dbz-drawer__cta" href="/documentation/reference/stable/tutorials.html">Get Started</a>
+    </nav>
+  </div>
+</header>
+<div class="body">
 <div class="nav-container" data-component="reference" data-version="master">
   <aside class="nav">
     <div class="panels">
@@ -64,6 +394,12 @@
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../install.html">Installation</a>
 <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../install-kafka-connect.html">Kafka Connect</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../install-operator.html">Operator</a>
+  </li>
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../postgres-plugins.html">PostgreSQL Decoding Plugins</a>
   </li>
@@ -153,6 +489,9 @@
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="milvus.html">Milvus</a>
   </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="sqlite.html">SQLite</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="1">
@@ -161,6 +500,9 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="index-sink.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="elasticsearch.html">Elasticsearch</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="jdbc.html">JDBC</a>
@@ -185,6 +527,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../transformations/mongodb-event-flattening.html">MongoDB New Document State Extraction</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../transformations/mongodb-relational-mapping.html">MongoDB Relational Mapping</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../transformations/event-changes.html">Event Changes</a>
@@ -232,10 +577,16 @@
     <a class="nav-link" href="../transformations/neo4j-cud-converter.html">Neo4j CUD Converter</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../transformations/neo4j-debezium-converter.html">Neo4j Debezium Converter</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../transformations/enforce-record-size.html">Enforce Record Size</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../transformations/swap-geometry-coordinates.html">Swap Geometry Coordinates</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../transformations/stringify-fields.html">Stringify Fields</a>
   </li>
 </ul>
   </li>
@@ -264,6 +615,9 @@
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/converters.html">Custom Converters</a>
   </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/source-connector.html">Developing Source Connectors</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="1">
@@ -272,9 +626,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../integrations/serdes.html">Change Event SerDes</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../integrations/outbox.html">Outbox Quarkus Extension</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../integrations/cloudevents.html">CloudEvents</a>
@@ -286,13 +637,25 @@
     <a class="nav-link" href="../integrations/tracing.html">OpenTelemetry</a>
   </li>
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../integrations/quarkus-debezium-engine-extension.html">Debezium Extensions for Quarkus</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../integrations/hibernate-cache.html">Hibernate Cache Invalidation</a>
-  </li>
-  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../integrations/testcontainers.html">Integration Testing with Testcontainers</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Debezium on Quarkus</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../quarkus/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../quarkus/quarkus-debezium-engine-extension.html">Debezium Runtime Extensions</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../quarkus/outbox.html">Outbox Pattern Extension</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../quarkus/hibernate-cache.html">Hibernate Cache Invalidation</a>
   </li>
 </ul>
   </li>
@@ -309,6 +672,9 @@
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../ai/docling.html">Docling Transformation</a>
   </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../ai/decision.html">Decision Transformation</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="1">
@@ -323,6 +689,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../operations/debezium-platform.html">Debezium Management Platform</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../operations/debezium-cli.html">Debezium CLI</a>
   </li>
 </ul>
   </li>
@@ -362,10 +731,13 @@
           <a href="/documentation/reference/nightly/index.html">nightly</a>
         </li>
         <li class="version">
-          <a href="/documentation/reference/3.6/index.html">3.6</a>
+          <a href="/documentation/reference/3.7/index.html">3.7</a>
         </li>
         <li class="version">
-          <a href="/documentation/reference/3.7/index.html">3.7</a>
+          <a href="/documentation/reference/3.8/index.html">3.8</a>
+        </li>
+        <li class="version">
+          <a href="/documentation/reference/3.6/index.html">3.6</a>
         </li>
         <li class="version">
           <a href="/documentation/reference/3.5/index.html">3.5</a>
@@ -398,7 +770,7 @@
     </div>
   </aside>
 </div>
-<main role="main" class="main">
+<main role="main" class="main" id="dbz-doc-main">
 <div class="toolbar" role="navigation">
 <button class="nav-toggle"></button>
   <a href="../stable/index.html" class="home-link"></a>
@@ -414,17 +786,54 @@
     <div class="page-versions">
         <button class="version-menu-toggle versions-menu-current" title="Show other versions of page">nightly</button>
         <div class="version-menu">
-                        <a class="version is-current" href="/documentation/reference/connectors/mariadb.html" data-hash="true">nightly</a>
-                        <a class="version" href="/documentation/reference/stable/connectors/mariadb.html" data-hash="true">3.6</a>
-                        <a class="version" href="/documentation/reference/3.7/connectors/mariadb.html" data-hash="true">3.7</a>
-                        <a class="version" href="/documentation/reference/3.5/connectors/mariadb.html" data-hash="true">3.5</a>
-                        <a class="version" href="/documentation/reference/3.4/connectors/mariadb.html" data-hash="true">3.4</a>
-                        <a class="version" href="/documentation/reference/3.3/connectors/mariadb.html" data-hash="true">3.3</a>
-                        <a class="version" href="/documentation/reference/3.2/connectors/mariadb.html" data-hash="true">3.2</a>
-                        <a class="version" href="/documentation/reference/3.1/connectors/mariadb.html" data-hash="true">3.1</a>
-                        <a class="version" href="/documentation/reference/3.0/connectors/mariadb.html" data-hash="true">3.0</a>
-                        <a class="version" href="/documentation/reference/2.7/connectors/mariadb.html" data-hash="true">2.7</a>
-                    <a class="version is-missing" href="#">1.9</a>
+                <a class="version is-current" href="/documentation/reference/connectors/mariadb.html" data-hash="true">
+                    <span class="version-name">nightly</span>
+                    <span class="dbz-badge dbz-badge--dev">nightly</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.8/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.8</span>
+                    <span class="dbz-badge dbz-badge--dev">development</span>
+                </a>
+                <a class="version" href="/documentation/reference/stable/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.7</span>
+                    <span class="dbz-badge dbz-badge--stable">latest stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.6/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.6</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.5/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.5</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.4/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.4</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.3/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.3</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.2/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.2</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.1/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.1</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/3.0/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">3.0</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version" href="/documentation/reference/2.7/connectors/mariadb.html" data-hash="true">
+                                    <span class="version-name">2.7</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
+                <a class="version is-missing" href="#">
+                    <span class="version-name">1.9</span>
+                    <span class="dbz-badge dbz-badge--stable">stable</span>
+                </a>
         </div>
         |
     </div>
@@ -463,10 +872,12 @@
 <div id="toc" class="toc">
 <div id="toctitle" class="title">Table of Contents</div>
 <ul class="sectlevel1">
+<li><a href="#mariadb-overview">Overview</a></li>
 <li><a href="#how-the-mariadb-connector-works">How the connector works</a>
 <ul class="sectlevel2">
 <li><a href="#supported-mariadb-topologies">Supported MariaDB topologies</a></li>
 <li><a href="#mariadb-schema-history-topic">Schema history topic</a></li>
+<li><a href="#mariadb-comparing-schema-history-and-binlog-metadata-modes">Comparing schema history and binlog metadata modes</a></li>
 <li><a href="#mariadb-schema-change-topic">Schema change topic</a></li>
 <li><a href="#mariadb-snapshots">Snapshots</a></li>
 <li><a href="#debezium-mariadb-chunk-based-parallel-snapshots">Chunk-based parallel snapshots</a></li>
@@ -481,18 +892,15 @@
 </li>
 <li><a href="#mariadb-events">Data change events</a>
 <ul class="sectlevel2">
+<li><a href="#mariadb-change-event-structure">Change event structure</a></li>
+<li><a href="#mariadb-change-event-schema-name-requirements">Schema name requirements</a></li>
 <li><a href="#mariadb-change-event-keys">Change event keys</a></li>
 <li><a href="#mariadb-change-event-values">Change event values</a></li>
-<li><a href="#mariadb-create-events"><em>create</em> events</a></li>
-<li><a href="#mariadb-update-events"><em>update</em> events</a></li>
-<li><a href="#mariadb-primary-key-updates">Primary key updates</a></li>
-<li><a href="#mariadb-delete-events"><em>delete</em> events</a></li>
-<li><a href="#mariadb-tombstone-events">Tombstone events</a></li>
-<li><a href="#mariadb-truncate-events"><em>truncate</em> events</a></li>
 </ul>
 </li>
 <li><a href="#mariadb-data-types">Data type mappings</a>
 <ul class="sectlevel2">
+<li><a href="#mariadb-data-types-in-change-events">Data types in change events</a></li>
 <li><a href="#mariadb-basic-types">Basic types</a></li>
 <li><a href="#mariadb-temporal-types">Temporal types</a></li>
 <li><a href="#mariadb-decimal-types">Decimal types</a></li>
@@ -511,8 +919,10 @@
 <li><a href="#setting-up-mariadb">Setting up MariaDB</a>
 <ul class="sectlevel2">
 <li><a href="#mariadb-creating-user">Creating a user</a></li>
+<li><a href="#permissions-explained-mariadb-connector">Descriptions of user permissions</a></li>
 <li><a href="#enable-mariadb-binlog">Enabling the binlog</a></li>
 <li><a href="#enable-innodb-binlog">Enabling the InnoDB-based binary log</a></li>
+<li><a href="#binlog-configuration-properties-mariadb-connector">Descriptions of MariaDB binlog configuration properties</a></li>
 <li><a href="#enable-mariadb-gtids">Enabling GTIDs</a></li>
 <li><a href="#mariadb-session-timeouts">Configuring session timeouts</a></li>
 <li><a href="#enable-query-log-events">Enabling query log events</a></li>
@@ -546,6 +956,11 @@ MariaDB uses the binlog for replication and recovery.</p>
 <p>The Debezium MariaDB connector reads the binlog, produces change events for row-level <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> operations, and emits the change events to Kafka topics.
 Client applications read those Kafka topics.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="mariadb-overview"><a class="anchor" href="#mariadb-overview"></a>Overview</h2>
+<div class="sectionbody">
 <div class="paragraph">
 <p>Because MariaDB is typically set up to purge binlogs after a specified period of time, the MariaDB connector performs an initial <em>consistent snapshot</em> of each of your databases.
 The MariaDB connector reads the binlog from the point at which the snapshot was made.</p>
@@ -639,6 +1054,23 @@ The connector rebuilds the table structures that existed at this point in time b
 <p>This database schema history topic is for internal connector use only.
 Optionally, the connector can also <a href="#mariadb-schema-change-topic">emit schema change events to a different topic that is intended for consumer applications</a>.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When the source server runs with <code>binlog_row_metadata=FULL</code> (available on MySQL 8.0 and later and on MariaDB 10.5 and later), the server writes the full column metadata (column names, types, character sets, <code>ENUM</code>/<code>SET</code> values, and the primary key) into the binlog.
+In this configuration, you can set <code>binlog.metadata.based.schema</code> to <code>true</code> to have the connector reconstruct the table schema directly from the binlog instead of creating and using a schema history topic.
+This is an opt-in mode; the connector fails fast at startup if <code>binlog_row_metadata</code> is not set to <code>FULL</code>.
+For the trade-offs between the two modes, see <a href="#mariadb-comparing-schema-history-and-binlog-metadata-modes">the comparison below</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
 <p>When the MariaDB connector captures changes in a table to which a schema change tool such as <code>gh-ost</code> or <code>pt-online-schema-change</code> is applied, there are helper tables created during the migration process.
 You must configure the connector to capture changes that occur in these helper tables.
@@ -651,6 +1083,131 @@ If consumers do not need the records the connector generates for helper tables, 
 <p><a href="#mariadb-topic-names">Default names for topics</a> that receive Debezium event records.</p>
 </li>
 </ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="mariadb-comparing-schema-history-and-binlog-metadata-modes"><a class="anchor" href="#mariadb-comparing-schema-history-and-binlog-metadata-modes"></a>Comparing schema history and binlog metadata modes</h3>
+<div class="paragraph">
+<p>Understanding the differences, advantages, and limitations of the schema history mode and the binlog metadata mode helps you choose the appropriate mode for capturing changes in your environment.</p>
+</div>
+<div class="paragraph">
+<p>For schema attributes that are available from both sources, the two modes produce the same row values and keys.
+However, the modes differ in where the connector obtains the table schema, which schema attributes are available, and how the connector can recover or start from an earlier binlog position.
+The following list highlights some of the advantages and limitations that you might experience when you use each of the modes.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Advantages of the schema history mode</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>The mode works without requiring the source server to support or enable <code>binlog_row_metadata=FULL</code>.</p>
+</li>
+<li>
+<p>The DDL statements in the schema history preserve schema attributes that are not present in binlog row metadata, including integer display widths, column default values, and column comments.</p>
+</li>
+<li>
+<p>Before the connector resumes streaming, it reconstructs the complete table structures that existed at the starting binlog position.
+As a result, a schema change event that occurs before the next row event for a table can include the corresponding <code>tableChanges</code> structure.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Limitations of the schema history mode</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>The connector requires a schema history topic and the corresponding <code>schema.history.internal.*</code> configuration, and it must recover the history before it resumes streaming.</p>
+</li>
+<li>
+<p>The history must contain the DDL statements that are required to reconstruct the schema at the connector&#8217;s starting binlog position.
+If a connector offset is manually seeded or rewound to a position that predates the available history, the connector cannot safely decode rows across intervening schema changes.
+The <a href="#mariadb-connector-snapshot-mode-options"><code>recovery</code> snapshot mode</a> rebuilds the history from the current table structures and cannot restore the schema that existed at an earlier binlog position.</p>
+</li>
+<li>
+<p>A schema change that is not written to the binlog, for example, an <code>ALTER TABLE</code> statement that runs with <code>sql_log_bin=OFF</code>, is not added to the schema history and can leave the connector&#8217;s in-memory schema out of date.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Advantages of the binlog metadata mode</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>The connector requires no schema history topic and no <code>schema.history.internal.*</code> settings; there is no history storage to provision, monitor, or recover.</p>
+</li>
+<li>
+<p>The connector restarts without a history recovery phase.</p>
+</li>
+<li>
+<p>Schema changes that are never written to the binlog, for example, an <code>ALTER TABLE</code> statement that runs with <code>sql_log_bin=OFF</code>, heal themselves as soon as the connector reads the next change for the table.</p>
+</li>
+<li>
+<p>The connector offset can be seeded or rewound across past DDL statements to a position that the binlog still retains, provided that the events contain full metadata and meet the key requirements below.
+The connector reconstructs the schema that was in effect at that position.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Limitations of the binlog metadata mode</dt>
+<dd>
+<p>The binlog metadata mode has the following limitations:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>The source server must support <code>binlog_row_metadata</code> and run with <code>binlog_row_metadata=FULL</code>.
+The connector fails at startup if full row metadata is not enabled.</p>
+</li>
+<li>
+<p>Each captured table must have a primary key reported in <code>TABLE_MAP</code> metadata or an explicit <a href="#mariadb-property-message-key-columns"><code>message.key.columns</code></a> mapping that selects existing columns in that table.
+A <code>UNIQUE</code> index whose columns are all <code>NOT NULL</code> can satisfy this requirement if the server reports it as the primary key.
+A nullable <code>UNIQUE</code> index alone does not satisfy the requirement.
+The connector validates captured tables before emitting snapshot data and whenever it rebuilds a streaming table schema from <code>TABLE_MAP</code> metadata, including after a restart or when replaying older events.
+If a table has no usable key, the connector stops with an error that identifies the table and suggests adding a primary key, configuring <code>message.key.columns</code>, or disabling this mode.
+The first <code>TABLE_MAP</code> after a snapshot or DDL statement must also select the same key columns as the snapshot or DDL schema.
+If different unique index candidates cause the selected keys to differ, add an explicit primary key or configure <code>message.key.columns</code>.</p>
+</li>
+<li>
+<p>Integer display width is not available, so <code>TINYINT(1)</code> cannot be distinguished from <code>TINYINT</code>.
+The default mapping (<code>INT8</code>) is identical in both modes, but the optional <code>TinyIntOneToBooleanConverter</code> relies on the column length.
+To use the converter in binlog metadata mode, set its <code>length.checker</code> option to <code>false</code> and configure an explicit selector for the columns to convert.</p>
+</li>
+<li>
+<p>Column default values are not part of the reconstructed schema, so the Kafka field schemas do not declare them.
+Row values are unaffected, because every change event carries the actual column values.
+As a consequence, a <code>NOT NULL</code> column with a <code>DEFAULT</code> value surfaces as a required field without a default: when such a column is added to a captured table, the Avro converter registers a schema that a schema registry rejects under the <code>BACKWARD</code> subject compatibility, and sink connectors that create or evolve tables do not receive the column default.
+Relaxing the subject compatibility, for example to <code>NONE</code>, avoids the rejection; adding the column as nullable avoids it as well.</p>
+</li>
+<li>
+<p><code>FLOAT(M,D)</code> columns (deprecated in MySQL 8.0.17) map to <code>FLOAT32</code> instead of <code>FLOAT64</code>, and nationalized character columns surface as plain <code>CHAR</code>/<code>VARCHAR</code>.</p>
+</li>
+<li>
+<p>Source column types propagated with <code>column.propagate.source.type</code> reflect the reconstructed types, without display width or precision, and column comments are not available.</p>
+</li>
+<li>
+<p>After a restart, a schema change event for a table whose structure has not been observed yet carries the DDL statement without the <code>tableChanges</code> structure; the table structure is restored as soon as the connector reads the next change for the table.</p>
+</li>
+</ul>
+</div>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>Even with row-based logging, the server writes DDL statements such as <code>CREATE TABLE</code> and <code>ALTER TABLE</code> to the binlog as SQL statements.
+These statements can describe unique indexes, but the <code>FULL</code> metadata in subsequent <code>TABLE_MAP</code> events does not include the complete list of unique or secondary indexes.
+If the connector starts reading after the DDL, the row metadata cannot recover a nullable unique index definition for key selection.
+This mode does not persist schema history, so a unique index learned from an earlier DDL statement is also unavailable after a restart until that DDL is read again.
+The key requirement prevents snapshot and streaming events from silently switching to a different or missing message key.
+An explicit <code>message.key.columns</code> mapping is retained in the connector configuration and can supply the same key after a restart.
+Choose columns that identify rows consistently; this setting does not enforce uniqueness in the database.</p>
+</div>
+<div class="paragraph">
+<div class="title">Choosing a mode</div>
+<p>Use the schema history mode if the source server cannot provide full binlog row metadata, if captured tables cannot meet the key requirement, or if consumers depend on attributes such as integer display widths, column default values, column comments, or fully populated <code>tableChanges</code> structures in schema change events.
+Use the binlog metadata mode when the source server provides full row metadata, captured tables meet the key requirement, and those attributes are not required, especially if you want to remove schema history storage and recovery or replay retained binlog events that meet these requirements.</p>
 </div>
 </div>
 <div class="sect2">
@@ -804,7 +1361,7 @@ The message contains a logical representation of the table schema.</p>
   "schema": { },
   "payload": {
       "source": {
-        "version": "3.7.0.CR1",
+        "version": "3.8.0.CR1",
         "connector": "mariadb",
         "name": "mariadb",
         "ts_ms": 1651535750218,
@@ -1026,60 +1583,32 @@ The Debezium MariaDB connector completes different steps when it performs an ini
 If you configure a different snapshot mode, the connector completes the snapshot by using a modified version of this workflow.
 For information about the snapshot process in environments that do not permit global read locks, see the <a href="#mariadb-initial-snapshot-workflow-with-table-level-locks">snapshot workflow for table-level locks</a>.</p>
 </div>
-<div class="paragraph">
-<div class="title">Default workflow that the Debezium MariaDB connector uses to perform an initial snapshot with a global read lock</div>
-<p>The following table shows the steps in the workflow that Debezium follows to create a snapshot with a global read lock.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 10%;">
-<col style="width: 90%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Step</th>
-<th class="tableblock halign-left valign-top">Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>1</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<div class="sect3">
+<h4 id="mariadb-default-workflow-for-initial-snapshots-with-a-global-read-lock"><a class="anchor" href="#mariadb-default-workflow-for-initial-snapshots-with-a-global-read-lock"></a>Default workflow that the Debezium MariaDB connector uses to perform an initial snapshot with a global read lock</h4>
+<div class="paragraph">
+<p>The following list shows the steps in the workflow that Debezium follows to create a snapshot with a global read lock.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
 <p>Establish a connection to the database.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>2</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
 <p>Determine the tables to be captured.
 By default, the connector captures the data for all non-system tables.
 After the snapshot completes, the connector continues to stream data for the specified tables.
 If you want the connector to capture data only from specific tables you can direct the connector to capture the data for only a subset of tables or table elements by setting properties such as <a href="#mariadb-property-table-include-list"><code>table.include.list</code></a> or <a href="#mariadb-property-table-exclude-list"><code>table.exclude.list</code></a>.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>3</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
 <p>Obtain a global read lock on the tables to be captured to block <em>writes</em> by other database clients.</p>
-</div>
 <div class="paragraph">
 <p>The snapshot itself does not prevent other clients from applying DDL that might interfere with the connector&#8217;s attempt to read the binlog position and table schemas.
 The connector retains the global read lock while it reads the binlog position, and releases the lock as described in a later step.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>4</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Start a transaction with <a href="https://mariadb.com/kb/en/set-transaction/#repeatable-read">repeatable read semantics</a> to ensure that all subsequent reads within the transaction are done against the <em>consistent snapshot</em>.</p>
 </div>
+</li>
+<li>
+<p>Start a transaction with <a href="https://mariadb.com/kb/en/set-transaction/#repeatable-read">repeatable read semantics</a> to ensure that all subsequent reads within the transaction are done against the <em>consistent snapshot</em>.</p>
 <div class="admonitionblock note">
 <table>
 <tr>
@@ -1094,25 +1623,15 @@ If the snapshot takes too long to complete, consider using a different isolation
 </td>
 </tr>
 </table>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>5</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</div>
+</li>
+<li>
 <p>Read the current binlog position.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>6</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
 <p>Capture the structure of all tables in the database, or all tables that are designated for capture.
 The connector persists schema information in its internal database schema history topic, including all necessary <code>DROP&#8230;&#8203;</code> and <code>CREATE&#8230;&#8203;</code> DDL statements.
 The schema history provides information about the structure that is in effect when a change event occurs.</p>
-</div>
 <div class="admonitionblock note">
 <table>
 <tr>
@@ -1130,27 +1649,17 @@ If tables are not configured for capture, the initial snapshot captures only the
 </td>
 </tr>
 </table>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>7</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</div>
+</li>
+<li>
 <p>Release the global read lock obtained in Step 3.
 Other database clients can now write to the database.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>8</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
 <p>At the binlog position that the connector read in Step 5, the connector begins to scan the tables that are designated for capture.
 During the scan, the connector completes the following tasks:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
 <li>
 <p>Confirms that the table was created before the snapshot began.
 If the table was created after the snapshot began, the connector skips the table.
@@ -1167,26 +1676,16 @@ All <code>read</code> events contain the same binlog position, which is the posi
 <p>Releases data table locks, if applicable.</p>
 </li>
 </ol>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>9</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</div>
+</li>
+<li>
 <p>Commit the transaction.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>10</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
 <p>Record the successful completion of the snapshot in the connector offsets.</p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
+</li>
+</ol>
+</div>
 <div class="paragraph">
 <p>The resulting initial snapshot captures the current state of each row in the captured tables.
 From this baseline state, the connector captures subsequent changes as they occur.</p>
@@ -1214,56 +1713,36 @@ For more tips on troubleshooting the Debezium MariaDB connector, see <a href="#m
 If the Debezium MariaDB connector detects that global read locks are not permitted, the connector uses table-level locks when it performs snapshots.
 For the connector to perform a snapshot that uses table-level locks, the database account that the Debezium connector uses to connect to MariaDB must have <code>LOCK TABLES</code> privileges.</p>
 </div>
+</div>
+<div class="sect3">
+<h4 id="mariadb-default-workflow-for-initial-snapshots-with-table-level-locks"><a class="anchor" href="#mariadb-default-workflow-for-initial-snapshots-with-table-level-locks"></a>Default workflow that the Debezium MariaDB connector uses to perform an initial snapshot with table-level locks</h4>
 <div class="paragraph">
-<div class="title">Default workflow that the Debezium MariaDB connector uses to perform an initial snapshot with table-level locks</div>
-<p>The following table shows the steps in the workflow that Debezium follows to create a snapshot with table-level read locks.
+<p>The following list shows the steps in the workflow that Debezium follows to create a snapshot with table-level read locks.
 For information about the snapshot process in environments that do not permit global read locks, see the <a href="#mariadb-initial-snapshot-workflow-with-global-read-lock">snapshot workflow for global read locks</a>.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 10%;">
-<col style="width: 90%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Step</th>
-<th class="tableblock halign-left valign-top">Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Establish a connection to the database.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Determine the tables to be captured.
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Establish a connection to the database.</p>
+</li>
+<li>
+<p>Determine the tables to be captured.
 By default, the connector captures all non-system tables.
-To have the connector capture a subset of tables or table elements, you can set a number of <code>include</code> and <code>exclude</code> properties to filter the data, for example, <a href="#mariadb-property-table-include-list"><code>table.include.list</code></a> or <a href="#mariadb-property-table-exclude-list"><code>table.exclude.list</code></a>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Obtain table-level locks.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+To have the connector capture a subset of tables or table elements, you can set a number of <code>include</code> and <code>exclude</code> properties to filter the data, for example, <a href="#mariadb-property-table-include-list"><code>table.include.list</code></a> or <a href="#mariadb-property-table-exclude-list"><code>table.exclude.list</code></a>.</p>
+</li>
+<li>
+<p>Obtain table-level locks.</p>
+</li>
+<li>
 <p>Start a transaction with <a href="https://mariadb.com/kb/en/set-transaction/#repeatable-read">repeatable read semantics</a> to ensure that all subsequent reads within the transaction are done against the <em>consistent snapshot</em>.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
 <p>Read the current binlog position.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
 <p>Read the schema of the databases and tables for which the connector is configured to capture changes.
 The connector persists schema information in its internal database schema history topic, including all necessary <code>DROP&#8230;&#8203;</code> and <code>CREATE&#8230;&#8203;</code> DDL statements.
 The schema history provides information about the structure that is in effect when a change event occurs.</p>
-</div>
 <div class="admonitionblock note">
 <table>
 <tr>
@@ -1281,16 +1760,13 @@ If tables are not configured for capture, the initial snapshot captures only the
 </td>
 </tr>
 </table>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">7</p></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</div>
+</li>
+<li>
 <p>At the binlog position that the connector read in Step 5, the connector begins to scan the tables that are designated for capture.
 During the scan, the connector completes the following tasks:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
 <li>
 <p>Confirms that the table was created before the snapshot began.
 If the table was created after the snapshot began, the connector skips the table.
@@ -1307,102 +1783,59 @@ All <code>read</code> events contain the same binlog position, which is the posi
 <p>Releases data table locks, if applicable.</p>
 </li>
 </ol>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</div>
+</li>
+<li>
 <p>Commit the transaction.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">9</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Release the table-level locks.
-Other database clients can now write to any previously locked tables.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+<li>
+<p>Release the table-level locks.
+Other database clients can now write to any previously locked tables.</p>
+</li>
+<li>
 <p>Record the successful completion of the snapshot in the connector offsets.</p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
-<table id="mariadb-connector-snapshot-mode-options" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Settings for <code>snapshot.mode</code> connector configuration property</caption>
-<colgroup>
-<col style="width: 30%;">
-<col style="width: 70%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Setting</th>
-<th class="tableblock halign-left valign-top">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>always</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="mariadb-connector-snapshot-mode-options"><a class="anchor" href="#mariadb-connector-snapshot-mode-options"></a>Settings for <code>snapshot.mode</code> connector configuration property</h4>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>always</code></dt>
+<dd>
 <p>The connector performs a snapshot every time that it starts.
 The snapshot includes the structure and data of the captured tables.
 Specify this value to populate topics with a complete representation of the data from the captured tables every time that the connector starts.
 After the snapshot completes, the connector begins to stream event records for subsequent database changes.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>initial</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</dd>
+<dt class="hdlist1"><code>initial</code></dt>
+<dd>
 <p>The connector performs a database snapshot as described in the <a href="#mariadb-initial-snapshot-workflow-with-global-read-lock">default workflow for creating an initial snapshot</a>.
 After the snapshot completes, the connector begins to stream event records for subsequent database changes.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>initial_only</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</dd>
+<dt class="hdlist1"><code>initial_only</code></dt>
+<dd>
 <p>The connector performs a database snapshot.
 After the snapshot completes, the connector stops, and does not stream event records for subsequent database changes.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>schema_only</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</dd>
+<dt class="hdlist1"><code>schema_only</code></dt>
+<dd>
 <p>Deprecated, see <code>no_data</code>.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>no_data</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>The connector captures the structure of all relevant tables, performing all the steps described in the <a href="#mariadb-initial-snapshot-workflow-with-global-read-lock">default workflow for creating an initial snapshot</a>, except that it does not create <code>READ</code> events to represent the data set at the point of the connector&#8217;s start-up (Step 7.2).</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>schema_only_recovery</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</dd>
+<dt class="hdlist1"><code>no_data</code></dt>
+<dd>
+<p>The connector captures the structure of all relevant tables, performing all the steps described in the <a href="#mariadb-initial-snapshot-workflow-with-global-read-lock">default workflow for creating an initial snapshot</a>, except that it does not create <code>READ</code> events to represent the data set at the point of the connector&#8217;s start-up (Step 8, substep b).</p>
+</dd>
+<dt class="hdlist1"><code>schema_only_recovery</code></dt>
+<dd>
 <p>Deprecated, see <code>recovery</code>.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>recovery</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</dd>
+<dt class="hdlist1"><code>recovery</code></dt>
+<dd>
 <p>Set this option to restore a database schema history topic that is lost or corrupted.
 After a restart, the connector runs a snapshot that rebuilds the topic from the source tables.
 You can also set the property to periodically prune a database schema history topic that experiences unexpected growth.</p>
-</div>
 <div class="admonitionblock warning">
 <table>
 <tr>
@@ -1414,15 +1847,11 @@ Do not use this mode to perform a snapshot if schema changes were committed to t
 </td>
 </tr>
 </table>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>when_needed</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>After the connector starts, it performs a snapshot only if it detects one of the following circumstances:</p>
 </div>
+</dd>
+<dt class="hdlist1"><code>when_needed</code></dt>
+<dd>
+<p>After the connector starts, it performs a snapshot only if it detects one of the following circumstances:</p>
 <div class="ulist">
 <ul>
 <li>
@@ -1432,30 +1861,22 @@ Do not use this mode to perform a snapshot if schema changes were committed to t
 <p>A previously recorded offset specifies a log position that is not available on the server.</p>
 </li>
 </ul>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>configuration_based</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</div>
+</dd>
+<dt class="hdlist1"><code>configuration_based</code></dt>
+<dd>
 <p>Set the snapshot mode to <code>configuration_based</code> to control snapshot behavior through the set of connector properties that have the prefix 'snapshot.mode.configuration.based'.</p>
-</div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>custom</code></p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+</dd>
+<dt class="hdlist1"><code>custom</code></dt>
+<dd>
 <p>The <code>custom</code> snapshot mode lets you inject your own implementation of the <code>io.debezium.spi.snapshot.Snapshotter</code> interface.
 Set the <code>snapshot.mode.custom.name</code> configuration property to the name provided by the <code>name()</code> method of your implementation.
 The name is specified on the classpath of your Kafka Connect cluster.
 If you use the <code>DebeziumEngine</code>, the name is included in the connector JAR file.
 For more information, see <a href="#connector-custom-snapshot">custom snapshotter SPI</a>.</p>
-</div></div></td>
-</tr>
-</tbody>
-</table>
+</dd>
+</dl>
+</div>
 <div class="paragraph">
 <p>For more information, see <a href="#mariadb-property-snapshot-mode"><code>snapshot.mode</code></a> in the table of connector configuration properties.</p>
 </div>
@@ -1921,7 +2342,7 @@ Also, the snapshot can capture a subset of the contents of the table(s) in the d
 Set the type of the <code>execute-snapshot</code> signal to <code>incremental</code> or <code>blocking</code>, and provide the names of the tables to include in the snapshot, as described in the following table:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Example of an ad hoc <code>execute-snapshot</code> signal record</caption>
+<caption class="title">Table 1. Example of an ad hoc <code>execute-snapshot</code> signal record</caption>
 <colgroup>
 <col style="width: 20%;">
 <col style="width: 20%;">
@@ -2013,11 +2434,15 @@ After the snapshot completes, the connector resumes streaming.</p>
 Incremental snapshots rely on the Debezium mechanism for <a href="../configuration/signalling.html#sending-signals-to-a-debezium-connector" class="xref page">sending signals to a Debezium connector</a>.
 Incremental snapshots are based on the <a href="https://github.com/debezium/debezium-design-documents/blob/main/DDD-3.md">DDD-3</a> design document.</p>
 </div>
+<div class="sect3">
+<h4 id="mariadb-incremental-snapshot-overview"><a class="anchor" href="#mariadb-incremental-snapshot-overview"></a>Overview of incremental snapshots</h4>
 <div class="paragraph">
 <p>In an incremental snapshot, instead of capturing the full state of a database all at once, as in an initial snapshot, Debezium captures each table in phases, in a series of configurable chunks.
 You can specify the tables that you want the snapshot to capture and the <a href="#mariadb-property-incremental-snapshot-chunk-size">size of each chunk</a>.
-The chunk size determines the number of rows that the snapshot collects during each fetch operation on the database.
-The default chunk size for incremental snapshots is 1024 rows.</p>
+The chunk size determines the number of rows that the snapshot collects during each fetch operation on the database.</p>
+</div>
+<div class="paragraph">
+<p>The default chunk size for incremental snapshots is 1024 rows.</p>
 </div>
 <div class="paragraph">
 <p>As an incremental snapshot proceeds, Debezium uses watermarks to track its progress, maintaining a record of each table row that it captures.
@@ -2039,11 +2464,15 @@ For example, you might re-run a snapshot after you modify the connector configur
 </li>
 </ul>
 </div>
+</div>
+<div class="sect3">
+<h4 id="mariadb-incremental-snapshot-process"><a class="anchor" href="#mariadb-incremental-snapshot-process"></a>Incremental snapshot process</h4>
 <div class="paragraph">
-<div class="title">Incremental snapshot process</div>
 <p>When you run an incremental snapshot, Debezium sorts each table by primary key and then splits the table into chunks based on the <a href="#mariadb-property-incremental-snapshot-chunk-size">configured chunk size</a>.
-Working chunk by chunk, it then captures each table row in a chunk.
-For each row that it captures, the snapshot emits a <code>READ</code> event.
+Working chunk by chunk, it then captures each table row in a chunk.</p>
+</div>
+<div class="paragraph">
+<p>For each row that it captures, the snapshot emits a <code>READ</code> event.
 That event represents the value of the row when the snapshot for the chunk began.</p>
 </div>
 <div class="paragraph">
@@ -2051,19 +2480,27 @@ That event represents the value of the row when the snapshot for the chunk began
 To reflect such changes, <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code> operations are committed to the transaction log as per usual.
 Similarly, the ongoing Debezium streaming process continues to detect these change events and emits corresponding change event records to Kafka.</p>
 </div>
+</div>
+<div class="sect3">
+<h4 id="mariadb-incremental-snapshot-collisions"><a class="anchor" href="#mariadb-incremental-snapshot-collisions"></a>How Debezium resolves collisions among records with the same primary key</h4>
 <div class="paragraph">
-<div class="title">How Debezium resolves collisions among records with the same primary key</div>
 <p>In some cases, the <code>UPDATE</code> or <code>DELETE</code> events that the streaming process emits are received out of sequence.
 That is, the streaming process might emit an event that modifies a table row before the snapshot captures the chunk that contains the <code>READ</code> event for that row.
-When the snapshot eventually emits the corresponding <code>READ</code> event for the row, its value is already superseded.
-To ensure that incremental snapshot events that arrive out of sequence are processed in the correct logical order, Debezium employs a buffering scheme for resolving collisions.
-Only after collisions between the snapshot events and the streamed events are resolved does Debezium emit an event record to Kafka.</p>
+When the snapshot eventually emits the corresponding <code>READ</code> event for the row, its value is already superseded.</p>
 </div>
 <div class="paragraph">
-<div class="title">Snapshot window</div>
+<p>To ensure that incremental snapshot events that arrive out of sequence are processed in the correct logical order, Debezium employs a buffering scheme for resolving collisions.
+Only after collisions between the snapshot events and the streamed events are resolved does Debezium emit an event record to Kafka.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="mariadb-incremental-snapshot-snapshot-window"><a class="anchor" href="#mariadb-incremental-snapshot-snapshot-window"></a>Snapshot window</h4>
+<div class="paragraph">
 <p>To assist in resolving collisions between late-arriving <code>READ</code> events and streamed events that modify the same table row, Debezium employs a so-called <em>snapshot window</em>.
-The snapshot window demarcates the interval during which an incremental snapshot captures data for a specified table chunk.
-Before the snapshot window for a chunk opens, Debezium follows its usual behavior and emits events from the transaction log directly downstream to the target Kafka topic.
+The snapshot window demarcates the interval during which an incremental snapshot captures data for a specified table chunk.</p>
+</div>
+<div class="paragraph">
+<p>Before the snapshot window for a chunk opens, Debezium follows its usual behavior and emits events from the transaction log directly downstream to the target Kafka topic.
 But from the moment that the snapshot for a particular chunk opens, until it closes, Debezium performs a de-duplication step to resolve collisions between events that have the same primary key..</p>
 </div>
 <div class="paragraph">
@@ -2100,8 +2537,12 @@ Debezium emits these remaining <code>READ</code> events to the table&#8217;s Kaf
 </tr>
 </table>
 </div>
+</div>
+<div class="sect3">
+<h4 id="mariadb-incremental-snapshot-initiation-methods"><a class="anchor" href="#mariadb-incremental-snapshot-initiation-methods"></a>Methods for initiating an incremental snapshot</h4>
 <div class="paragraph">
-<p>Currently, you can use either of the following methods to initiate an incremental snapshot:</p>
+<p>To initiate an incremental snapshot, you send a signal to the connector.
+Currently, you can use either of the following methods to send the signal:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -2112,6 +2553,7 @@ Debezium emits these remaining <code>READ</code> events to the table&#8217;s Kaf
 <p><a href="#mariadb-triggering-an-incremental-snapshot-kafka">Send a message to a configured Kafka signaling topic</a>.</p>
 </li>
 </ul>
+</div>
 </div>
 <div class="sect3">
 <h4 id="mariadb-triggering-an-incremental-snapshot"><a class="anchor" href="#mariadb-triggering-an-incremental-snapshot"></a>Triggering an incremental snapshot</h4>
@@ -2221,7 +2663,7 @@ The following list describes the parameters in the preceding example:</p>
 </dd>
 <dt class="hdlist1"><code>data</code></dt>
 <dd>
-<p>The the <code>data</code> field of a signal contains the following fields:</p>
+<p>The <code>data</code> field of a signal contains the following fields:</p>
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><code>data-collections</code></dt>
@@ -2472,7 +2914,7 @@ For snapshot events, the value of the <code>op</code> field value is <code>r</co
 <p>The signal type is <code>execute-snapshot</code>, and the <code>data</code> field must have the following fields:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Execute snapshot data fields</caption>
+<caption class="title">Table 2. Execute snapshot data fields</caption>
 <colgroup>
 <col style="width: 20%;">
 <col style="width: 20%;">
@@ -2706,7 +3148,7 @@ If you do not specify a <code>type</code> value, the signal fails to stop the in
 <p>The signal type is <code>stop-snapshot</code>, and the <code>data</code> field must have the following fields:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. Execute snapshot data fields</caption>
+<caption class="title">Table 3. Execute snapshot data fields</caption>
 <colgroup>
 <col style="width: 20%;">
 <col style="width: 20%;">
@@ -3030,6 +3472,8 @@ As a result of this delay, after the snapshot completes, the connector might emi
 <p>In certain situations it can be useful to precisely control the point in the binlog from which the connector begins to capture database changes.
 You can send a Debezium <code>set-binlog-position</code> signal at run time to dynamically specify where the MariaDB connector begins reading from the database binlog (binary log).</p>
 </div>
+<div class="sect3">
+<h4 id="mariadb-considerations-for-resetting-the-binlog-position"><a class="anchor" href="#mariadb-considerations-for-resetting-the-binlog-position"></a>Considerations for resetting the binlog position</h4>
 <div class="admonitionblock important">
 <table>
 <tr>
@@ -3080,6 +3524,7 @@ By using this approach, you prevent the connector from processing obsolete, olde
 <p>Test the connector with a specific subset of data, excluding the full history captured by snapshots.</p>
 </dd>
 </dl>
+</div>
 </div>
 <div class="sect3">
 <h4 id="_format_of_a_set_binlog_position_signal"><a class="anchor" href="#_format_of_a_set_binlog_position_signal"></a>Format of a <code>set-binlog-position</code> signal</h4>
@@ -3417,6 +3862,8 @@ This field provides information about every event in the form of a composite of 
 <div class="paragraph">
 <p>The Debezium MariaDB connector generates a data change event for each row-level <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> operation. Each event contains a key and a value. The structure of the key and the value depends on the table that was changed.</p>
 </div>
+<div class="sect2">
+<h3 id="mariadb-change-event-structure"><a class="anchor" href="#mariadb-change-event-structure"></a>Change event structure</h3>
 <div class="paragraph">
 <p>Debezium and Kafka Connect are designed around <em>continuous streams of event messages</em>.
 However, the structure of these events may change over time, which can be difficult for consumers to handle.
@@ -3483,6 +3930,9 @@ The payload structure reflects the structure of the preceding event value <code>
 </dd>
 </dl>
 </div>
+</div>
+<div class="sect2">
+<h3 id="mariadb-change-event-schema-name-requirements"><a class="anchor" href="#mariadb-change-event-schema-name-requirements"></a>Schema name requirements</h3>
 <div class="paragraph">
 <p>By default, the connector streams change event records to topics with names that are the same as the event&#8217;s originating table.
 For more information, see <a href="#mariadb-topic-names">topic names</a>.</p>
@@ -3503,6 +3953,7 @@ For more information, see <a href="#mariadb-topic-names">topic names</a>.</p>
 </td>
 </tr>
 </table>
+</div>
 </div>
 <div class="sect2">
 <h3 id="mariadb-change-event-keys"><a class="anchor" href="#mariadb-change-event-keys"></a>Change event keys</h3>
@@ -3617,11 +4068,14 @@ In the preceding example, the <code>payload</code> contains a single field, <cod
 <div class="sect2">
 <h3 id="mariadb-change-event-values"><a class="anchor" href="#mariadb-change-event-values"></a>Change event values</h3>
 <div class="paragraph">
-<p>A change event value contains the full row state before and after an operation,
-along with source metadata and operation type, structured as a Kafka Connect <code>Envelope</code>.</p>
+<p>A change event value contains the full row state before and after an operation, along with source metadata and operation type, structured as a Kafka Connect <code>Envelope</code>.</p>
 </div>
+<div class="sect3">
+<h4 id="mariadb-change-event-value-schema-and-payload"><a class="anchor" href="#mariadb-change-event-value-schema-and-payload"></a>Schema and payload of a change event value</h4>
 <div class="paragraph">
-<p>The value in a change event is a bit more complicated than the key. Like the key, the value has a <code>schema</code> section and a <code>payload</code> section. The <code>schema</code> section contains the schema that describes the <code>Envelope</code> structure of the <code>payload</code> section, including its nested fields. Change events for operations that create, update or delete data all have a value payload with an envelope structure.</p>
+<p>Similar to a change event key, a change event value has a <code>schema</code> section and a <code>payload</code> section.
+The <code>schema</code> section contains the schema that describes the <code>Envelope</code> structure of the <code>payload</code> section, including its nested fields.
+Change events for operations that create, update or delete data all have a value payload with an envelope structure.</p>
 </div>
 <div class="paragraph">
 <p>Consider the same sample table that was used to show an example of a change event key:</p>
@@ -3662,8 +4116,8 @@ along with source metadata and operation type, structured as a Kafka Connect <co
 </ul>
 </div>
 </div>
-<div class="sect2">
-<h3 id="mariadb-create-events"><a class="anchor" href="#mariadb-create-events"></a><em>create</em> events</h3>
+<div class="sect3">
+<h4 id="mariadb-create-events"><a class="anchor" href="#mariadb-create-events"></a><em>create</em> events</h4>
 <div class="paragraph">
 <p>A <em>create</em> event contains the full row data for an <code>INSERT</code> operation,
 capturing the state of the new row in the <code>after</code> field of the event value payload.</p>
@@ -3859,7 +4313,7 @@ capturing the state of the new row in the <code>after</code> field of the event 
       "email": "annek@noanswer.org"
     },
     "source": {
-      "version": "3.7.0.CR1",
+      "version": "3.8.0.CR1",
       "connector": "mariadb",
       "name": "mariadb-server-1",
       "ts_ms": 0,
@@ -4061,8 +4515,8 @@ The source metadata provides the following information:</p>
 </dl>
 </div>
 </div>
-<div class="sect2">
-<h3 id="mariadb-update-events"><a class="anchor" href="#mariadb-update-events"></a><em>update</em> events</h3>
+<div class="sect3">
+<h4 id="mariadb-update-events"><a class="anchor" href="#mariadb-update-events"></a><em>update</em> events</h4>
 <div class="paragraph">
 <p>The value of a change event for an update in the sample <code>customers</code> table has the same schema as a <em>create</em> event for that table. Likewise, the event value&#8217;s payload has the same structure. However, the event value payload contains different values in an <em>update</em> event. Here is an example of a change event value in an event that the connector generates for an update in the <code>customers</code> table:</p>
 </div>
@@ -4084,7 +4538,7 @@ The source metadata provides the following information:</p>
       "email": "annek@noanswer.org"
     },
     "source": {
-      "version": "3.7.0.CR1",
+      "version": "3.8.0.CR1",
       "name": "mariadb-server-1",
       "connector": "mariadb",
       "ts_ms": 1465581029100,
@@ -4239,8 +4693,8 @@ After a key changes, Debezium generates the following three events:</p>
 </table>
 </div>
 </div>
-<div class="sect2">
-<h3 id="mariadb-primary-key-updates"><a class="anchor" href="#mariadb-primary-key-updates"></a>Primary key updates</h3>
+<div class="sect3">
+<h4 id="mariadb-primary-key-updates"><a class="anchor" href="#mariadb-primary-key-updates"></a>Primary key updates</h4>
 <div class="paragraph">
 <p>An <code>UPDATE</code> operation that changes a row&#8217;s primary key field(s) is known
 as a primary key change. For a primary key change, in place of an <code>UPDATE</code> event record, the connector emits a <code>DELETE</code> event record for the old key and a <code>CREATE</code> event record for the new (updated) key. These events have the usual structure and content, and in addition, each one has a message header related to the primary key change:</p>
@@ -4256,8 +4710,8 @@ as a primary key change. For a primary key change, in place of an <code>UPDATE</
 </ul>
 </div>
 </div>
-<div class="sect2">
-<h3 id="mariadb-delete-events"><a class="anchor" href="#mariadb-delete-events"></a><em>delete</em> events</h3>
+<div class="sect3">
+<h4 id="mariadb-delete-events"><a class="anchor" href="#mariadb-delete-events"></a><em>delete</em> events</h4>
 <div class="paragraph">
 <p>The value in a <em>delete</em> change event has the same <code>schema</code> portion as <em>create</em> and <em>update</em> events for the same table. The <code>payload</code> portion in a <em>delete</em> event for the sample <code>customers</code> table looks like this:</p>
 </div>
@@ -4274,7 +4728,7 @@ as a primary key change. For a primary key change, in place of an <code>UPDATE</
     },
     "after": null,
     "source": {
-      "version": "3.7.0.CR1",
+      "version": "3.8.0.CR1",
       "connector": "mariadb",
       "name": "mariadb-server-1",
       "ts_ms": 1465581902300,
@@ -4407,16 +4861,16 @@ Log compaction enables removal of some older messages as long as at least the mo
 Kafka can thus reclaim storage space while still ensuring that the topic contains a complete data set that can be used for reloading key-based state.</p>
 </div>
 </div>
-<div class="sect2">
-<h3 id="mariadb-tombstone-events"><a class="anchor" href="#mariadb-tombstone-events"></a>Tombstone events</h3>
+<div class="sect3">
+<h4 id="mariadb-tombstone-events"><a class="anchor" href="#mariadb-tombstone-events"></a>Tombstone events</h4>
 <div class="paragraph">
 <p>When a row is deleted, the <em>delete</em> event value still works with log compaction, because Kafka can remove all earlier messages that have that same key.
 However, for Kafka to remove all messages that have that same key, the message value must be <code>null</code>.
 To make this possible, after the Debezium MariaDB connector emits a <em>delete</em> event, the connector emits a special tombstone event that has the same key but a <code>null</code> value.</p>
 </div>
 </div>
-<div class="sect2">
-<h3 id="mariadb-truncate-events"><a class="anchor" href="#mariadb-truncate-events"></a><em>truncate</em> events</h3>
+<div class="sect3">
+<h4 id="mariadb-truncate-events"><a class="anchor" href="#mariadb-truncate-events"></a><em>truncate</em> events</h4>
 <div class="paragraph">
 <p>A  <em>truncate</em> change event signals that a table has been truncated.
 The message key of a <em>truncate</em> event is <code>null</code>.
@@ -4428,7 +4882,7 @@ The message value resembles the following example:</p>
     "schema": { ... },
     "payload": {
         "source": {
-            "version": "3.7.0.CR1",
+            "version": "3.8.0.CR1",
             "name": "mariadb-server-1",
             "connector": "mariadb",
             "name": "mariadb-server-1",
@@ -4560,12 +5014,19 @@ Ordering is guaranteed only for topics that use a single partition.</p>
 </div>
 </div>
 </div>
+</div>
 <div class="sect1">
 <h2 id="mariadb-data-types"><a class="anchor" href="#mariadb-data-types"></a>Data type mappings</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The Debezium MariaDB connector represents changes to rows with events that are structured like the table in which the row exists. The event contains a field for each column value.
+<p>The Debezium MariaDB connector represents changes to rows with events that are structured like the table in which the row exists.
+The event contains a field for each column value.
 The MariaDB data type of that column dictates how Debezium represents the value in the event.</p>
+</div>
+<div class="sect2">
+<h3 id="mariadb-data-types-in-change-events"><a class="anchor" href="#mariadb-data-types-in-change-events"></a>Data types in change events</h3>
+<div class="paragraph">
+<p>The connector maps each MariaDB data type to a type for the corresponding field in the change event.</p>
 </div>
 <div class="paragraph">
 <p>Columns that store strings are defined in MariaDB with a character set and collation.
@@ -4587,13 +5048,14 @@ The MariaDB connector uses the column&#8217;s character set when reading the bin
 <div class="paragraph">
 <p>If the default data type conversions do not meet your needs, you can <a href="../development/converters.html#custom-converters" class="xref page">create a custom converter</a> for the connector.</p>
 </div>
+</div>
 <div class="sect2">
 <h3 id="mariadb-basic-types"><a class="anchor" href="#mariadb-basic-types"></a>Basic types</h3>
 <div class="paragraph">
 <p>The following table shows how the connector maps basic MariaDB data types.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 5. Descriptions of basic type mappings</caption>
+<caption class="title">Table 4. Descriptions of basic type mappings</caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 20%;">
@@ -4715,10 +5177,14 @@ The MariaDB connector uses the column&#8217;s character set when reading the bin
 <p><code>REAL[(M,D)]</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>FLOAT32</code></p>
+<p><code>FLOAT32</code> or <code>FLOAT64</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><em>n/a</em></p>
+<p>The mapping is controlled by the <a href="#mariadb-property-real-handling-mode"><code>real.handling.mode</code></a> connector configuration property.</p>
+</div>
+<div class="paragraph">
+<p>By default, <code>REAL</code> is a synonym for <code>DOUBLE</code>, and the connector maps it to <code>FLOAT64</code>.
+Set <code>real.handling.mode</code> to <code>float</code> to map <code>REAL</code> to <code>FLOAT32</code>, for example, when the server uses the <code>REAL_AS_FLOAT</code> SQL mode.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -4943,7 +5409,8 @@ A precision <code>P</code> from 24 to 53 results in an 8-byte double-precision <
 <p><code>io.debezium.data.Enum</code></p>
 </div>
 <div class="paragraph">
-<p>The <code>allowed</code> schema parameter contains the comma-separated list of allowed values.</p>
+<p>The <code>allowed</code> schema parameter contains the comma-separated list of allowed values.
+Repeated quotation marks that escape a quote in a SQL option are represented as one literal quotation mark in the <code>allowed</code> parameter and event values.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -4957,7 +5424,8 @@ A precision <code>P</code> from 24 to 53 results in an 8-byte double-precision <
 <p><code>io.debezium.data.EnumSet</code></p>
 </div>
 <div class="paragraph">
-<p>The <code>allowed</code> schema parameter contains the comma-separated list of allowed values.</p>
+<p>The <code>allowed</code> schema parameter contains the comma-separated list of allowed values.
+Repeated quotation marks that escape a quote in a SQL option are represented as one literal quotation mark in the <code>allowed</code> parameter and event values.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -4988,6 +5456,12 @@ MariaDB allows the fractional seconds precision <code>fsp</code> to be in the ra
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>For <code>BIT</code> columns, the connector omits the Kafka Connect schema default when a streamed DDL statement specifies an exponent-form numeric default, such as <code>1e30</code>, whose floating-point value is outside the signed 64-bit integer range.
+MariaDB&#8217;s conversion of these values can produce different results across server builds, so the connector cannot reliably infer the default from the DDL.
+This does not affect captured row values or the database default.
+During a snapshot, the connector can still capture the default normalized by the server.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="mariadb-temporal-types"><a class="anchor" href="#mariadb-temporal-types"></a>Temporal types</h3>
@@ -5035,7 +5509,7 @@ For example, if the database’s time zone (either globally or configured for th
 <dd>
 <p>The MariaDB connector determines the literal type and semantic type based on the column&#8217;s data type definition so that events represent exactly the values in the database. All time fields are in microseconds. Only positive <code>TIME</code> field values in the range of <code>00:00:00.000000</code> to <code>23:59:59.999999</code> can be captured correctly.</p>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 6. Mappings when <code>time.precision.mode=adaptive_time_microseconds</code></caption>
+<caption class="title">Table 5. Mappings when <code>time.precision.mode=adaptive_time_microseconds</code></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 20%;">
@@ -5109,7 +5583,7 @@ Values in only the range of <code>00:00:00.000</code> to <code>23:59:59.999</cod
 Set <code>time.precision.mode=connect</code> only if you can ensure that the <code>TIME</code> values in your tables never exceed the supported ranges.
 The <code>connect</code> setting is expected to be removed in a future version of Debezium.</p>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 7. Mappings when <code>time.precision.mode=connect</code></caption>
+<caption class="title">Table 6. Mappings when <code>time.precision.mode=connect</code></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 20%;">
@@ -5167,7 +5641,7 @@ Represents the number of milliseconds since the epoch, and does not include time
 <p>The MariaDB connector represents date, time, and datetime values as ISO-8601 formatted strings at the UTC time zone.
 Because the values are represented as strings, this mode preserves the fractional-second precision that the <code>connect</code> mode can lose.</p>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 8. Mappings when <code>time.precision.mode=isostring</code></caption>
+<caption class="title">Table 7. Mappings when <code>time.precision.mode=isostring</code></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 20%;">
@@ -5231,7 +5705,7 @@ Because the values are represented as strings, this mode preserves the fractiona
 <p>The MariaDB connector maps all temporal values to microsecond-precision integers.
 All <code>DATE</code> values are represented as the number of days since the epoch, and all <code>TIME</code> and <code>DATETIME</code> values are represented as the number of microseconds since the epoch or since midnight.</p>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 9. Mappings when <code>time.precision.mode=microseconds</code></caption>
+<caption class="title">Table 8. Mappings when <code>time.precision.mode=microseconds</code></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 20%;">
@@ -5331,7 +5805,7 @@ Use <code>time.precision.mode=microseconds</code> (or <code>isostring</code>) to
 </table>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 10. Mappings when <code>time.precision.mode=nanoseconds</code></caption>
+<caption class="title">Table 9. Mappings when <code>time.precision.mode=nanoseconds</code></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 20%;">
@@ -5404,7 +5878,7 @@ This mode can preserve zero and invalid temporal components without converting t
 Structured temporal values that have fractional seconds include an optional <code>precision</code> field that records the source column&#8217;s fractional second precision.
 The Debezium JDBC sink connector can consume these structured temporal schemas directly and maps them according to the target database dialect.</p>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 11. Mappings when <code>time.precision.mode=structured</code></caption>
+<caption class="title">Table 10. Mappings when <code>time.precision.mode=structured</code></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 20%;">
@@ -5426,8 +5900,10 @@ The Debezium JDBC sink connector can consume these structured temporal schemas d
 <p><code>STRUCT</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>io.debezium.time.StructuredDate</code><br>
-Contains <code>year</code>, <code>month</code>, and <code>day</code> fields.</p>
+<p><code>io.debezium.time.StructuredDate</code></p>
+</div>
+<div class="paragraph">
+<p>Contains <code>year</code>, <code>month</code>, and <code>day</code> fields.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -5438,8 +5914,10 @@ Contains <code>year</code>, <code>month</code>, and <code>day</code> fields.</p>
 <p><code>STRUCT</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>io.debezium.time.StructuredDuration</code><br>
-Contains signed <code>years</code>, <code>months</code>, <code>days</code>, <code>hours</code>, <code>minutes</code>, <code>seconds</code>, <code>nanos</code>, and optional <code>precision</code> fields.</p>
+<p><code>io.debezium.time.StructuredDuration</code></p>
+</div>
+<div class="paragraph">
+<p>Contains signed <code>years</code>, <code>months</code>, <code>days</code>, <code>hours</code>, <code>minutes</code>, <code>seconds</code>, <code>nanos</code>, and optional <code>precision</code> fields.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -5450,8 +5928,10 @@ Contains signed <code>years</code>, <code>months</code>, <code>days</code>, <cod
 <p><code>STRUCT</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>io.debezium.time.StructuredTimestamp</code><br>
-Contains <code>year</code>, <code>month</code>, <code>day</code>, <code>hour</code>, <code>minute</code>, <code>second</code>, <code>nanos</code>, and optional <code>precision</code> fields.</p>
+<p><code>io.debezium.time.StructuredTimestamp</code></p>
+</div>
+<div class="paragraph">
+<p>Contains <code>year</code>, <code>month</code>, <code>day</code>, <code>hour</code>, <code>minute</code>, <code>second</code>, <code>nanos</code>, and optional <code>precision</code> fields.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -5462,8 +5942,10 @@ Contains <code>year</code>, <code>month</code>, <code>day</code>, <code>hour</co
 <p><code>STRUCT</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><code>io.debezium.time.StructuredZonedTimestamp</code><br>
-Contains calendar and clock component fields, <code>offsetSeconds</code>, optional <code>zoneId</code>, and optional <code>precision</code>.</p>
+<p><code>io.debezium.time.StructuredZonedTimestamp</code></p>
+</div>
+<div class="paragraph">
+<p>Contains calendar and clock component fields, <code>offsetSeconds</code>, optional <code>zoneId</code>, and optional <code>precision</code>.</p>
 </div></div></td>
 </tr>
 </tbody>
@@ -5482,7 +5964,7 @@ Contains calendar and clock component fields, <code>offsetSeconds</code>, option
 <dt class="hdlist1">decimal.handling.mode=precise</dt>
 <dd>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 12. Mappings when <code>decimal.handling.mode=precise</code></caption>
+<caption class="title">Table 11. Mappings when <code>decimal.handling.mode=precise</code></caption>
 <colgroup>
 <col style="width: 30%;">
 <col style="width: 15%;">
@@ -5526,7 +6008,7 @@ The <code>scale</code> schema parameter contains an integer that represents how 
 <dt class="hdlist1">decimal.handling.mode=double</dt>
 <dd>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 13. Mappings when <code>decimal.handling.mode=double</code></caption>
+<caption class="title">Table 12. Mappings when <code>decimal.handling.mode=double</code></caption>
 <colgroup>
 <col style="width: 30%;">
 <col style="width: 30%;">
@@ -5568,7 +6050,7 @@ The <code>scale</code> schema parameter contains an integer that represents how 
 <dt class="hdlist1">decimal.handling.mode=string</dt>
 <dd>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 14. Mappings when <code>decimal.handling.mode=string</code></caption>
+<caption class="title">Table 13. Mappings when <code>decimal.handling.mode=string</code></caption>
 <colgroup>
 <col style="width: 30%;">
 <col style="width: 30%;">
@@ -5657,7 +6139,7 @@ boolean.selector=db1.table1.*, db1.table2.column1</code></pre>
 <p>Currently, the Debezium MariaDB connector supports the following spatial data types.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 15. Description of spatial type mappings</caption>
+<caption class="title">Table 14. Description of spatial type mappings</caption>
 <colgroup>
 <col style="width: 35%;">
 <col style="width: 15%;">
@@ -5716,13 +6198,11 @@ Contains a structure with two fields:</p>
 </div>
 <div class="sect2">
 <h3 id="mariadb-vector-types"><a class="anchor" href="#mariadb-vector-types"></a>Vector types</h3>
-<div class="sect3">
-<h4 id="_vector_types"><a class="anchor" href="#_vector_types"></a>Vector types</h4>
 <div class="paragraph">
 <p>Currently, the Debezium MariaDB connector supports the following vector data types.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 16. Description of vector type mappings</caption>
+<caption class="title">Table 15. Description of vector type mappings</caption>
 <colgroup>
 <col style="width: 35%;">
 <col style="width: 15%;">
@@ -5749,7 +6229,6 @@ Contains a structure with two fields:</p>
 </tr>
 </tbody>
 </table>
-</div>
 </div>
 </div>
 </div>
@@ -5806,6 +6285,9 @@ jdbc-sink.treat.real.as.double=true</code></pre>
 </div>
 <div class="paragraph">
 <p>In the preceding example, the <code>selector.*</code> and <code>treat.real.as.double</code> configuration properties are optional.</p>
+</div>
+<div class="paragraph">
+<p>If <code>selector.real</code> matches a column, the <code>treat.real.as.double</code> converter setting determines the emitted schema for that column and takes precedence over the connector-level <code>real.handling.mode</code> setting.</p>
 </div>
 <div class="paragraph">
 <p>The <code>selector.*</code> properties specify comma-separated lists of regular expressions that specify which tables and columns that the converter applies to.
@@ -5992,14 +6474,15 @@ If using a hosted option such as Amazon RDS or Amazon Aurora that does not allow
 </li>
 </ol>
 </div>
-<div class="sect3">
-<h4 id="permissions-explained-mariadb-connector"><a class="anchor" href="#permissions-explained-mariadb-connector"></a>Descriptions of user permissions</h4>
+</div>
+<div class="sect2">
+<h3 id="permissions-explained-mariadb-connector"><a class="anchor" href="#permissions-explained-mariadb-connector"></a>Descriptions of user permissions</h3>
 <div class="paragraph">
 <p>The following table describes the MariaDB permissions that you must grant to the Debezium connector user account,
 with an explanation of why each permission is required.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 17. Descriptions of user permissions</caption>
+<caption class="title">Table 16. Descriptions of user permissions</caption>
 <colgroup>
 <col style="width: 30%;">
 <col style="width: 70%;">
@@ -6063,7 +6546,6 @@ with an explanation of why each permission is required.</p>
 </tr>
 </tbody>
 </table>
-</div>
 </div>
 <div class="sect2">
 <h3 id="enable-mariadb-binlog"><a class="anchor" href="#enable-mariadb-binlog"></a>Enabling the binlog</h3>
@@ -6199,13 +6681,14 @@ The <code>binlog_storage_engine=innodb</code> setting enables the database to us
 <div class="paragraph">
 <p>For more information about the InnoDB-based binary log, see the <a href="https://mariadb.com/docs/server/server-management/server-monitoring-logs/binary-log/innodb-based-binary-log/">MariaDB documentation</a>.</p>
 </div>
-<div class="sect3">
-<h4 id="binlog-configuration-properties-mariadb-connector"><a class="anchor" href="#binlog-configuration-properties-mariadb-connector"></a>Descriptions of MariaDB binlog configuration properties</h4>
+</div>
+<div class="sect2">
+<h3 id="binlog-configuration-properties-mariadb-connector"><a class="anchor" href="#binlog-configuration-properties-mariadb-connector"></a>Descriptions of MariaDB binlog configuration properties</h3>
 <div class="paragraph">
 <p>The following table describes the MariaDB server configuration properties that you must set to enable and configure the binary log for use with the Debezium connector.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 18. Descriptions of MariaDB binlog configuration properties</caption>
+<caption class="title">Table 17. Descriptions of MariaDB binlog configuration properties</caption>
 <colgroup>
 <col style="width: 20%;">
 <col style="width: 80%;">
@@ -6244,6 +6727,12 @@ If you do not set this property, the database uses the default value, <code>file
 <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>binlog_row_image</code> must be set to <code>FULL</code> or <code>full</code>.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>binlog_row_metadata</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional.
+Required to be set to <code>FULL</code> only when you enable the <code>binlog.metadata.based.schema</code> option, so that the connector can reconstruct the table schema directly from <code>TABLE_MAP</code> events in the binlog.
+For all other configurations, this variable can retain its default value.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>binlog_expire_logs_seconds</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>binlog_expire_logs_seconds</code> corresponds to deprecated system variable <code>expire_logs_days</code>.
 This is the number of seconds for automatic binlog file removal.
@@ -6279,7 +6768,6 @@ To enable the connector to consume all events, you must set the MariaDB server c
 </td>
 </tr>
 </table>
-</div>
 </div>
 </div>
 <div class="sect2">
@@ -6331,7 +6819,7 @@ You can prevent this behavior by configuring <code>interactive_timeout</code> an
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 19. Descriptions of MariaDB session timeout options</caption>
+<caption class="title">Table 18. Descriptions of MariaDB session timeout options</caption>
 <colgroup>
 <col style="width: 30%;">
 <col style="width: 70%;">
@@ -6488,7 +6976,7 @@ To enable the connector to consume <strong>UPDATE</strong> events, this variable
 <div class="title">Procedure</div>
 <ol class="arabic">
 <li>
-<p>Download the Debezium <a href="https://central.sonatype.com/repository/maven-snapshots/io/debezium/debezium-connector-mariadb/3.7.0-SNAPSHOT/debezium-connector-mariadb-3.7.0-20260923.001801-195-plugin.tar.gz">MariaDB connector plug-in</a>.</p>
+<p>Download the Debezium <a href="https://central.sonatype.com/repository/maven-snapshots/io/debezium/debezium-connector-mariadb/3.8.0-SNAPSHOT/debezium-connector-mariadb-3.8.0-20261214.121055-136-plugin.tar.gz">MariaDB connector plug-in</a>.</p>
 </li>
 <li>
 <p>Extract the files into your Kafka Connect environment.</p>
@@ -7656,6 +8144,62 @@ This property is required by all Kafka Connect connectors.</p>
 </dd>
 </dl>
 </div>
+<div id="mariadb-property-real-handling-mode" class="dlist">
+<dl>
+<dt class="hdlist1"><a href="#mariadb-property-real-handling-mode"><code>real.handling.mode</code></a></dt>
+<dd>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Default value</dt>
+<dd>
+<p><code>double</code></p>
+</dd>
+<dt class="hdlist1">Description</dt>
+<dd>
+<p>Specifies how the connector interprets the <code>REAL</code> type name when it parses DDL from a snapshot, the schema history, or the binlog.
+Set one of the following options:</p>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>double</code></dt>
+<dd>
+<p>Represents <code>REAL</code> values as double-precision (<code>FLOAT64</code>) values.
+This default matches the default MariaDB behavior, in which <code>REAL</code> is a synonym for <code>DOUBLE</code>.</p>
+</dd>
+<dt class="hdlist1"><code>float</code></dt>
+<dd>
+<p>Represents <code>REAL</code> values as single-precision (<code>FLOAT32</code>) values.
+Use this option when the source server uses the <code>REAL_AS_FLOAT</code> SQL mode, or to retain an existing <code>FLOAT32</code> schema contract.</p>
+</dd>
+</dl>
+</div>
+</dd>
+</dl>
+</div>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>The setting does not change the mapping of columns that are explicitly declared as <code>FLOAT</code> or <code>DOUBLE</code>.</p>
+</div>
+<div class="paragraph">
+<p>+</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The default <code>double</code> mode changes the schema of <code>REAL</code> columns from <code>FLOAT32</code> to <code>FLOAT64</code> when the connector parses a <code>REAL</code> type name from the schema history or the binlog.
+Before upgrading an existing connector, verify that downstream schema compatibility rules permit this change.
+To retain the previous <code>FLOAT32</code> mapping, explicitly set <code>real.handling.mode</code> to <code>float</code>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 <div id="mariadb-property-schema-name-adjustment-mode" class="dlist">
 <dl>
 <dt class="hdlist1"><a href="#mariadb-property-schema-name-adjustment-mode"><code>schema.name.adjustment.mode</code></a></dt>
@@ -8313,33 +8857,34 @@ Specify a password only if the <a href="#mariadb-property-database-ssl-keystore"
 <dd>
 <div class="dlist">
 <dl>
-<dt class="hdlist1">Default value</dt>
-<dd>
-<p><code>disable</code></p>
-</dd>
 <dt class="hdlist1">Description</dt>
 <dd>
 <p>Specifies whether the connector uses an encrypted connection.</p>
 <div class="paragraph">
 <p>The following settings are available:</p>
 </div>
+</dd>
+<dt class="hdlist1">Default value</dt>
+<dd>
+<p><code>disable</code></p>
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><code>disable</code></dt>
 <dd>
-<p>Do not use SSL/TLS.</p>
+<p>Specifies the use of an unencrypted connection.</p>
 </dd>
 <dt class="hdlist1"><code>trust</code></dt>
 <dd>
-<p>Only use SSL/TLS for encryption. Do not perform certificate or hostname verification.</p>
+<p>The connector establishes an encrypted connection, but does not verify the server TLS certificate or hostname.</p>
 </dd>
 <dt class="hdlist1"><code>verify-ca</code></dt>
 <dd>
-<p>Use SSL/TLS for encryption and perform certificates verification, but do not perform hostname verification.</p>
+<p>The connector behaves as when you set the <code>trust</code> option, but it also verifies the server TLS certificate against the configured Certificate Authority (CA) certificates.
+If the server TLS certificate does not match any valid CA certificates, the connector fails.</p>
 </dd>
 <dt class="hdlist1"><code>verify-full</code></dt>
 <dd>
-<p>Use SSL/TLS for encryption, certificate verification, and hostname verification. This is the standard TLS behavior.</p>
+<p>The connector behaves as when you set the <code>verify-ca</code> option, but it also verifies that the server certificate matches the host of the remote connection.</p>
 </dd>
 </dl>
 </div>
@@ -8561,6 +9106,12 @@ Instead, it logs the problematic event and its position, and then skips the even
 <dt class="hdlist1"><code>ignore</code></dt>
 <dd>
 <p>The connector ignores the problematic event, and does not generate a log entry.</p>
+<div class="paragraph">
+<p>The connector also applies this setting to <code>DATE</code> and <code>DATETIME</code> values that are not valid dates, such as <code>2020-02-31</code> stored with the <code>ALLOW_INVALID_DATES</code> SQL mode, in both snapshots and streaming.
+With <code>fail</code>, the connector stops.
+With <code>warn</code> or <code>ignore</code>, the connector emits such a value as the epoch, <code>1970-01-01</code>.
+To capture such values as they are stored, set <a href="#mariadb-property-time-precision-mode"><code>time.precision.mode</code></a> to <code>structured</code>.</p>
+</div>
 </dd>
 </dl>
 </div>
@@ -8892,6 +9443,28 @@ For more information, see <a href="#mariadb-transaction-metadata">Transaction me
 </dd>
 </dl>
 </div>
+<div id="mariadb-property-transaction-metadata-factory" class="dlist">
+<dl>
+<dt class="hdlist1"><a href="#mariadb-property-transaction-metadata-factory"><code>transaction.metadata.factory</code></a></dt>
+<dd>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Default value</dt>
+<dd>
+<p><code>io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory</code></p>
+</dd>
+<dt class="hdlist1">Description</dt>
+<dd>
+<p>Determines the class that the connector uses to track transaction context and build the data structures and schemas to represent transactions.
+The class must implement <code>io.debezium.pipeline.txmetadata.spi.TransactionMetadataFactory</code>.
+A custom factory can provide its own transaction context, which the connector stores in and restores from the connector offsets, so that the context can keep additional per-transaction state across connector restarts.
+For more information, see <a href="#mariadb-transaction-metadata">Transaction metadata</a>.</p>
+</dd>
+</dl>
+</div>
+</dd>
+</dl>
+</div>
 <div id="mariadb-property-read-only" class="dlist">
 <dl>
 <dt class="hdlist1"><a href="#mariadb-property-read-only"><code>read.only</code></a></dt>
@@ -8906,6 +9479,48 @@ For more information, see <a href="#mariadb-transaction-metadata">Transaction me
 <dd>
 <p>Specifies whether a connector writes watermarks to the signal data collection to track the progress of an incremental snapshot.
 Set the value to <code>true</code> to enable a connector that has a read-only connection to the database to use an incremental snapshot watermarking strategy that does not require writing to the signal data collection.</p>
+</dd>
+</dl>
+</div>
+</dd>
+</dl>
+</div>
+<div id="mariadb-property-binlog-metadata-based-schema" class="dlist">
+<dl>
+<dt class="hdlist1"><a href="#mariadb-property-binlog-metadata-based-schema"><code>binlog.metadata.based.schema</code></a></dt>
+<dd>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Default value</dt>
+<dd>
+<p><code>false</code></p>
+</dd>
+<dt class="hdlist1">Description</dt>
+<dd>
+<p>Specifies whether the connector reconstructs the table schema from the metadata that the server writes into the binlog when it runs with <code>binlog_row_metadata=FULL</code> (the <code>TABLE_MAP</code> events), instead of from a persisted schema history topic.</p>
+<div class="paragraph">
+<p>When set to <code>true</code>, the connector rebuilds each table&#8217;s schema (column names, types, character sets, <code>ENUM</code>/<code>SET</code> values, and the primary key) from the binlog itself, and it does not create or depend on a schema history topic.
+In this mode the connector does not persist schema history, so no <code>schema.history.internal.*</code> storage or connection settings are required.
+This is an opt-in mode that requires the source server to run with <code>binlog_row_metadata=FULL</code>, which is available on MySQL 8.0 and later and on MariaDB 10.5 and later.
+If the variable is not set to <code>FULL</code>, the connector fails fast at startup.</p>
+</div>
+<div class="paragraph">
+<p>Each captured table must have a primary key reported in <code>TABLE_MAP</code> metadata or a matching <a href="#mariadb-property-message-key-columns"><code>message.key.columns</code></a> mapping that selects existing columns.
+A nullable <code>UNIQUE</code> index alone is insufficient because its definition is not included in <code>TABLE_MAP</code> metadata, even with <code>binlog_row_metadata=FULL</code>.
+The connector rejects an unsupported table before emitting snapshot data or streaming rows from its reconstructed schema, including when resuming older binlog events.
+Add a primary key, configure an explicit message key, or disable this mode to capture such a table.</p>
+</div>
+<div class="paragraph">
+<p>Because the schema is read from the binlog itself, the connector correctly resumes streaming after a restart that occurs in the middle of a multi-row <code>INSERT</code> or <code>UPDATE</code> operation.</p>
+</div>
+<div class="paragraph">
+<p>This mode works with any <code>snapshot.mode</code>.
+For modes that do not snapshot data (for example <code>no_data</code>), a fresh connector records the current binlog position before it begins streaming, so it captures only changes that occur from that point forward, rather than replaying the earliest available binlog.</p>
+</div>
+<div class="paragraph">
+<p>The two modes are not fully equivalent: schema attributes that exist only in DDL statements (for example, column default values and the integer display width) are not part of the reconstructed schema.
+For the advantages and limitations of each mode, see <a href="#mariadb-comparing-schema-history-and-binlog-metadata-modes">the comparison between the schema history and the binlog metadata mode</a>.</p>
+</div>
 </dd>
 </dl>
 </div>
@@ -8931,6 +9546,49 @@ Use the following format to specify the collection name:</p>
 </div>
 <div class="paragraph">
 <p>Collection names are case-sensitive.</p>
+</div>
+</dd>
+</dl>
+</div>
+</dd>
+</dl>
+</div>
+<div id="mariadb-property-signal-data-collection-validation-enabled" class="dlist">
+<dl>
+<dt class="hdlist1"><a href="#mariadb-property-signal-data-collection-validation-enabled"><code>signal.data.collection.validation.enabled</code></a></dt>
+<dd>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Default value</dt>
+<dd>
+<p><code>false</code></p>
+</dd>
+<dt class="hdlist1">Description</dt>
+<dd>
+<p>Specifies whether the connector validates the configured <code>signal.data.collection</code> when the connector starts.
+When set to <code>true</code>, the connector reports a problem and fails to start if any of the following checks do not pass:</p>
+<div class="openblock">
+<div class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>The signal data collection exists.</p>
+</li>
+<li>
+<p>The value uses the expected fully-qualified format.</p>
+</li>
+<li>
+<p>The collection has exactly three columns after <code>column.include.list</code> or <code>column.exclude.list</code> filtering is applied.</p>
+</li>
+<li>
+<p>When the <code>insert_delete</code> incremental snapshot watermarking strategy is used, the first column is named <code>id</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Because enabling this option can prevent a connector from starting even if its signal table worked previously, for example, a table that has an extra column that is not excluded by filtering, review your signal table configuration before you set the value to <code>true</code>.</p>
 </div>
 </dd>
 </dl>
@@ -8973,6 +9631,28 @@ By default, the following channels are available:</p>
 </div>
 <div class="paragraph">
 <p>Optionally, you can also implement a <a href="../configuration/signalling.html#debezium-signaling-enabling-custom-signaling-channel" class="xref page">custom signaling channel</a>.</p>
+</div>
+</dd>
+</dl>
+</div>
+<div id="mariadb-property-table-filter-excluded-cache-size" class="dlist">
+<dl>
+<dt class="hdlist1"><a href="#mariadb-property-table-filter-excluded-cache-size"><code>table.filter.excluded.cache.size</code></a></dt>
+<dd>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Default value</dt>
+<dd>
+<p><code>0</code></p>
+</dd>
+<dt class="hdlist1">Description</dt>
+<dd>
+<p>The maximum number of excluded tables whose filter decision the connector caches.
+The connector asks the table filter about every table on the server, for example during a snapshot, and by default remembers all of the answers, which takes memory in proportion to the number of excluded tables.
+Set a positive value to bound the cache: beyond it, the least recently used decisions are evicted and evaluated again when needed.
+The default value <code>0</code> does not evict anything.</p>
+</dd>
+</dl>
 </div>
 </dd>
 </dl>
@@ -9410,6 +10090,11 @@ You can also set the property to periodically prune a database schema history to
 </li>
 <li>
 <p>A previously recorded offset specifies a binlog position or GTID that is not available on the server.</p>
+<div class="paragraph">
+<p>To find out whether the binlogs that contain the recorded GTID position were purged, the connector reads the <code>Gtid_list</code> event at the start of the oldest binlog on the server.
+This check requires the <code>BINLOG MONITOR</code> privilege, or the <code>REPLICATION SLAVE</code> privilege on MariaDB versions earlier than 10.5.
+If the connector cannot read the event, it logs a warning and does not detect purged binlogs.</p>
+</div>
 </li>
 </ul>
 </div>
@@ -10093,7 +10778,7 @@ Set the property to one of the following values:</p>
 <p>The following table describes the <code>schema.history.internal</code> properties for configuring the Debezium connector.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 20. Connector database schema history configuration properties</caption>
+<caption class="title">Table 19. Connector database schema history configuration properties</caption>
 <colgroup>
 <col style="width: 33%;">
 <col style="width: 17%;">
@@ -10316,7 +11001,7 @@ schema.history.internal.consumer.ssl.key.password=test1234</code></pre>
 <p>The following table describes the Kafka <code>signal</code> properties.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 21. Kafka signals configuration properties</caption>
+<caption class="title">Table 20. Kafka signals configuration properties</caption>
 <colgroup>
 <col style="width: 33%;">
 <col style="width: 17%;">
@@ -10411,7 +11096,7 @@ For example, the connector passes properties such as <code>signal.consumer.secur
 <p>The following table describes properties that you can use to configure the Debezium sink <code>notification</code> channel.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 22. Sink notification configuration properties</caption>
+<caption class="title">Table 21. Sink notification configuration properties</caption>
 <colgroup>
 <col style="width: 33%;">
 <col style="width: 17%;">
@@ -11042,7 +11727,8 @@ Represents the data change workload for Debezium to process.</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Number of update events skipped since the last connector start or metrics reset because no monitored columns changed.
-Defaults to <code>-1</code> if <a href="#mariadb-property-skip-messages-without-change"><code>skip.messages.without.change</code></a> is <code>false</code>.</p>
+Defaults to <code>-1</code> if <a href="#mariadb-property-skip-messages-without-change"><code>skip.messages.without.change</code></a> is <code>false</code>.
+</p>
 </div></div></td>
 </tr>
 <tr>
@@ -11234,7 +11920,7 @@ Available when <a href="#mariadb-property-statistics-metrics-enabled"><code>stat
 <p>The Debezium MariaDB connector also provides the following additional streaming metrics:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 23. Descriptions of additional MariaDB streaming metrics</caption>
+<caption class="title">Table 22. Descriptions of additional MariaDB streaming metrics</caption>
 <colgroup>
 <col style="width: 30%;">
 <col style="width: 20%;">
@@ -11608,7 +12294,7 @@ If the snapshot is disabled, the connector fails with an error.</p>
 
 <div id="toc-rightbar"></div>    <footer class="footer">
         <div class="wrapper">
-            <div class="copyright">Copyright &copy; 2026 Debezium Community (Rev: <span class="truncated"><a href="https://github.com/debezium/debezium/commit/7a558f51c0191ba7e15f66aedc80a93594f9822a">7a558f51</a></span>)
+            <div class="copyright">Copyright &copy; 2026 Debezium Community (Rev: <span class="truncated"><a href="https://github.com/debezium/debezium/commit/3992811454df8f690d26da048b33c5f00c479f3b">39928114</a></span>)
             
         </div>
     </footer>
@@ -11661,28 +12347,7 @@ If the snapshot is disabled, the connector fails with an error.</p>
 
 </script>
 <script src="../../debezium-antora/js/site.js"></script>
+<script src="../../debezium-antora/js/dbz-antora.js"></script>
 <script async src="../../debezium-antora/js/vendor/highlight.js"></script>
-
-<script type="text/javascript">
-  var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
-  document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
-</script>
-<script type="text/javascript">
-  try {
-    var pageTracker = _gat._getTracker("UA-10656779-1");
-    pageTracker._trackPageview();
-  } catch(err) {}
-</script>
-<script>
-  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
-
-  ga('create', 'UA-76464546-1', 'auto');
-  ga('send', 'pageview');
-  ga('set', 'anonymizeIp', true);
-  ga('require', 'linkid', 'linkid.js');
-</script>
 </body>
 </html>
